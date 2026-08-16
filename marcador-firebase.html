@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marcador Pro — Control &amp; Overlay</title>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  --ink:#0B1220;
+  --panel:#121A2B;
+  --panel-2:#182142;
+  --panel-3:#1E2A50;
+  --line: rgba(255,255,255,0.09);
+  --text:#EDEFF5;
+  --muted:#8592AD;
+  --amber:#F5B942;
+  --amber-dim:#B9862B;
+  --green:#3DDC97;
+  --red:#FF5D5D;
+  --font-cond:'Oswald',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+  --font-ui:'Inter',sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:var(--font-ui);color:var(--text);background:var(--ink);}
+body.overlay-mode{background:transparent;}
+.hidden{display:none !important;}
+button{font-family:var(--font-ui);cursor:pointer;}
+input,select{font-family:var(--font-ui);}
+
+/* ================= CONTROL LAYOUT ================= */
+.control-wrap{min-height:100vh;background:
+  radial-gradient(1200px 600px at 10% -10%, rgba(245,185,66,0.08), transparent),
+  radial-gradient(900px 500px at 100% 0%, rgba(61,220,151,0.05), transparent),
+  var(--ink);
+}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;border-bottom:1px solid var(--line);background:rgba(18,26,43,0.6);position:sticky;top:0;z-index:5;backdrop-filter:blur(8px);}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand .mark{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--amber),var(--amber-dim));display:flex;align-items:center;justify-content:center;font-family:var(--font-cond);font-weight:700;color:#1a1206;font-size:18px;}
+.brand h1{font-family:var(--font-cond);font-weight:600;font-size:20px;letter-spacing:.3px;margin:0;}
+.brand span{color:var(--muted);font-size:12px;display:block;margin-top:1px;}
+.match-id-box{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);}
+.match-id-box input{background:var(--panel-2);border:1px solid var(--line);color:var(--text);padding:6px 10px;border-radius:6px;font-family:var(--font-mono);font-size:12px;width:130px;}
+.match-id-box button{background:var(--panel-3);border:1px solid var(--line);color:var(--text);padding:6px 10px;border-radius:6px;font-size:12px;}
+.match-id-box button:hover{border-color:var(--amber);}
+
+.layout{display:grid;grid-template-columns:1fr 420px;gap:0;max-width:1400px;margin:0 auto;}
+@media (max-width: 980px){.layout{grid-template-columns:1fr;}}
+
+.main-col{padding:24px 28px;}
+.side-col{padding:24px 24px 60px;border-left:1px solid var(--line);}
+@media (max-width: 980px){.side-col{border-left:none;border-top:1px solid var(--line);}}
+
+.preview-frame{background:#000;border:1px solid var(--line);border-radius:12px;padding:28px 20px;position:relative;overflow:hidden;min-height:150px;display:flex;align-items:center;justify-content:center;background-image:
+  linear-gradient(45deg, #0d1424 25%, transparent 25%), linear-gradient(-45deg, #0d1424 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #0d1424 75%), linear-gradient(-45deg, transparent 75%, #0d1424 75%);
+  background-size:20px 20px;background-position:0 0, 0 10px, 10px -10px, -10px 0px;background-color:#070b14;}
+.preview-label{position:absolute;top:10px;left:14px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:600;}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:18px;overflow:hidden;}
+.card-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;}
+.card-head h2{font-family:var(--font-cond);font-size:15px;letter-spacing:.4px;text-transform:uppercase;margin:0;color:var(--amber);}
+.card-body{padding:18px;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;font-weight:600;}
+.field input[type=text],.field input[type=url],.field input[type=number],.field select{width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--text);padding:9px 11px;border-radius:7px;font-size:13.5px;}
+.field input:focus,.field select:focus{outline:none;border-color:var(--amber);}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.color-input{-webkit-appearance:none;padding:2px !important;height:38px;background:var(--panel-2);border:1px solid var(--line);border-radius:7px;width:100%;cursor:pointer;}
+
+.teams-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.team-block{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--panel-2);}
+.team-block .tt{font-family:var(--font-cond);font-size:13px;letter-spacing:.5px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.team-dot{width:10px;height:10px;border-radius:50%;}
+
+.score-controls{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.score-panel{text-align:center;border:1px solid var(--line);background:var(--panel-2);border-radius:10px;padding:14px;}
+.score-panel .name{font-family:var(--font-cond);font-size:13px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.score-big{font-family:var(--font-mono);font-weight:700;font-size:40px;line-height:1;margin:6px 0;}
+.score-btns{display:flex;gap:8px;justify-content:center;margin-top:8px;}
+.sbtn{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel-3);color:var(--text);font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.sbtn:hover{border-color:var(--amber);color:var(--amber);}
+
+.clock-row{display:flex;align-items:center;gap:14px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;flex-wrap:wrap;}
+.clock-display{font-family:var(--font-mono);font-size:32px;font-weight:700;letter-spacing:1px;min-width:110px;}
+.clock-btn{background:var(--panel-3);border:1px solid var(--line);color:var(--text);padding:9px 14px;border-radius:7px;font-size:13px;font-weight:600;}
+.clock-btn.primary{background:var(--amber);color:#1a1206;border-color:var(--amber);}
+.clock-btn:hover{border-color:var(--amber);}
+.stoppage-field{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
+.stoppage-field input{width:52px;background:var(--panel-3);border:1px solid var(--line);color:var(--text);padding:6px;border-radius:6px;text-align:center;font-family:var(--font-mono);}
+
+.toggle-row{display:flex;align-items:center;justify-content:space-between;}
+.switch{position:relative;width:44px;height:24px;background:var(--panel-3);border-radius:20px;border:1px solid var(--line);cursor:pointer;flex-shrink:0;}
+.switch.on{background:var(--amber);}
+.switch .knob{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s;}
+.switch.on .knob{left:22px;}
+
+.pen-team{margin-bottom:14px;}
+.pen-team-name{font-size:12px;color:var(--muted);text-transform:uppercase;font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.pen-dots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.pen-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:2px solid var(--line);background:var(--panel-3);}
+.pen-dot.gol{background:var(--green);border-color:var(--green);color:#052;}
+.pen-dot.fallo{background:var(--red);border-color:var(--red);color:#400;}
+.pen-actions{display:flex;gap:8px;}
+.pen-actions button{flex:1;padding:8px;border-radius:7px;border:1px solid var(--line);background:var(--panel-3);color:var(--text);font-size:12px;font-weight:600;}
+.pen-actions button.gol-btn:hover{border-color:var(--green);color:var(--green);}
+.pen-actions button.fallo-btn:hover{border-color:var(--red);color:var(--red);}
+.pen-undo{margin-top:8px;width:100%;padding:7px;border-radius:7px;border:1px dashed var(--line);background:transparent;color:var(--muted);font-size:11px;}
+.pen-score{font-family:var(--font-mono);font-size:22px;font-weight:700;}
+.turn-note{font-size:11px;color:var(--amber);margin-bottom:10px;text-align:center;}
+
+.link-row{display:flex;gap:8px;margin-bottom:10px;}
+.link-row input{flex:1;background:var(--panel-2);border:1px solid var(--line);color:var(--muted);padding:9px 11px;border-radius:7px;font-family:var(--font-mono);font-size:11.5px;}
+.link-row button{background:var(--amber);border:none;color:#1a1206;padding:0 14px;border-radius:7px;font-weight:700;font-size:12px;}
+.link-note{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:4px;}
+.link-note b{color:var(--text);}
+
+.reset-btn{width:100%;padding:10px;border-radius:8px;border:1px solid var(--red);background:transparent;color:var(--red);font-weight:600;font-size:12.5px;margin-top:6px;}
+.reset-btn:hover{background:rgba(255,93,93,0.1);}
+.status-pill{font-size:10px;color:var(--muted);text-align:right;margin-top:2px;}
+
+/* ================= OVERLAY (broadcast bar) ================= */
+.ov-root{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px;font-family:var(--font-ui);}
+.ov-bar{display:flex;align-items:stretch;background:linear-gradient(180deg, rgba(11,18,32,0.96), rgba(11,18,32,0.9));border:1px solid rgba(255,255,255,0.12);border-radius:10px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,0.45);min-width:640px;}
+.ov-team{display:flex;align-items:center;gap:12px;padding:12px 20px;min-width:190px;}
+.ov-team.right{flex-direction:row-reverse;text-align:right;}
+.ov-logo{width:42px;height:42px;border-radius:8px;object-fit:contain;background:rgba(255,255,255,0.06);flex-shrink:0;}
+.ov-badge{width:42px;height:42px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--font-cond);font-weight:700;font-size:16px;flex-shrink:0;color:#fff;}
+.ov-tname{font-family:var(--font-cond);font-weight:600;font-size:19px;letter-spacing:.3px;text-transform:uppercase;color:#fff;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ov-score{font-family:var(--font-mono);font-weight:700;font-size:34px;padding:0 22px;display:flex;align-items:center;background:rgba(255,255,255,0.05);color:#fff;min-width:56px;justify-content:center;border-left:1px solid rgba(255,255,255,0.1);border-right:1px solid rgba(255,255,255,0.1);}
+.ov-center{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 18px;min-width:120px;background:rgba(255,255,255,0.03);}
+.ov-clock{font-family:var(--font-mono);font-weight:700;font-size:20px;color:var(--amber);letter-spacing:.5px;}
+.ov-stoppage{font-family:var(--font-mono);font-size:12px;color:var(--amber);opacity:.85;}
+.ov-period{font-family:var(--font-ui);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;margin-top:2px;font-weight:600;}
+.ov-center-logo{max-width:34px;max-height:34px;object-fit:contain;margin-top:3px;}
+.ov-center-text{font-family:var(--font-cond);font-size:13px;letter-spacing:.4px;text-transform:none;font-weight:500;max-width:140px;text-align:center;}
+.ov-under-clock-logo{max-width:26px;max-height:26px;object-fit:contain;margin-top:2px;}
+.ov-live-dot{width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block;margin-right:5px;animation:pulse 1.4s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+.ov-tourney{display:flex;align-items:center;gap:8px;background:rgba(11,18,32,0.85);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:5px 14px;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:600;}
+.ov-tourney img{width:16px;height:16px;object-fit:contain;}
+.ov-tourney b{color:#fff;}
+
+.ov-pens{display:flex;align-items:center;gap:16px;background:rgba(11,18,32,0.94);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:10px 20px;box-shadow:0 12px 30px rgba(0,0,0,0.4);}
+.ov-pens .plabel{font-family:var(--font-cond);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-right:4px;}
+.ov-pdots{display:flex;gap:5px;}
+.ov-pdot{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.25);}
+.ov-pdot.gol{background:var(--green);border-color:var(--green);}
+.ov-pdot.fallo{background:var(--red);border-color:var(--red);}
+.ov-pscore{font-family:var(--font-mono);font-weight:700;font-size:18px;color:#fff;}
+
+.empty-hint{color:var(--muted);font-size:13px;padding:40px;text-align:center;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+(function(){
+  const params = new URLSearchParams(location.search);
+  const VIEW = params.get('view') === 'overlay' ? 'overlay' : 'control';
+  let MATCH_ID = (params.get('id') || 'partido1').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,40) || 'partido1';
+  const DB_PATH_HOLDER = { path: 'scoreboards/' + MATCH_ID };
+
+  document.body.className = VIEW === 'overlay' ? 'overlay-mode' : '';
+
+  // ============================================================
+  // CONFIGURACIÓN DE FIREBASE — pega aquí tu objeto firebaseConfig
+  // (Firebase Console → ⚙ Configuración del proyecto → tus apps → Web → firebaseConfig)
+  // ============================================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyDl992EOpGnErrLL8yEc4jRRVgbyuPME7M",
+    authDomain: "marcador-overlays.firebaseapp.com",
+    databaseURL: "https://marcador-overlays-default-rtdb.firebaseio.com",
+    projectId: "marcador-overlays",
+    storageBucket: "marcador-overlays.firebasestorage.app",
+    messagingSenderId: "547591289749",
+    appId: "1:547591289749:web:b9cc122f00c2dc3e61149c"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+  function dbRef(){ return db.ref(DB_PATH_HOLDER.path); }
+  // ============================================================
+
+  const TOURNAMENTS = [
+    {id:'liga', name:'Liga Local', color:'#F5B942'},
+    {id:'copa', name:'Copa Nacional', color:'#3DDC97'},
+    {id:'champions', name:'Torneo de Campeones', color:'#5B8CFF'},
+    {id:'amistoso', name:'Partido Amistoso', color:'#8592AD'},
+    {id:'custom', name:'Torneo Personalizado', color:'#F5B942'}
+  ];
+
+  function defaultState(){
+    return {
+      tournamentPreset:'liga',
+      tournamentName:'Liga Local',
+      tournamentLogo:'',
+      teamA:{name:'Equipo Local', short:'LOC', logo:'', color:'#F5B942', score:0},
+      teamB:{name:'Equipo Visitante', short:'VIS', logo:'', color:'#5B8CFF', score:0},
+      sport:'futbol',
+      status:'programado',
+      period:'1T',
+      clock:{running:false, elapsedBase:0, lastUpdate:Date.now()},
+      stoppage:0,
+      showClock:true,
+      clockFormat:'mmss',
+      centerMode:'periodo',
+      centerLogo:'',
+      centerText:'',
+      showUnderClockLogo:false,
+      underClockLogo:'',
+      underClockLogoSize:26,
+      centerLogoSize:34,
+      theme:{barBg:'#0B1220', scoreBg:'#1E2A50', accent:'#F5B942', scoreTextColor:'#FFFFFF', nameTextColor:'#FFFFFF', centerBg:'#161F3D', clockColor:'#F5B942', centerTextColor:'#8592AD'},
+      penalties:{active:false, kicks:[], startTeam:'A'},
+      updatedAt:Date.now()
+    };
+  }
+
+  let state = defaultState();
+  let saveTimer = null;
+
+  async function loadState(){
+    try{
+      const snap = await dbRef().once('value');
+      const val = snap.val();
+      if(val){ state = Object.assign(defaultState(), val); }
+    }catch(e){ /* no existe todavía o falló la conexión */ }
+  }
+
+  function saveStateNow(){
+    state.updatedAt = Date.now();
+    dbRef().set(state).catch(()=>{});
+  }
+  function saveStateDebounced(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveStateNow, 350);
+  }
+
+  function getElapsedSeconds(s){
+    const c = s.clock;
+    if(c.running){
+      return c.elapsedBase + Math.floor((Date.now() - c.lastUpdate)/1000);
+    }
+    return c.elapsedBase;
+  }
+  function fmtClock(sec){
+    sec = Math.max(0, sec|0);
+    const m = Math.floor(sec/60).toString().padStart(2,'0');
+    const s = (sec%60).toString().padStart(2,'0');
+    return m+':'+s;
+  }
+  function fmtClockForFormat(sec, format){
+    sec = Math.max(0, sec|0);
+    if(format === 'minute'){
+      return Math.floor(sec/60) + "'";
+    }
+    return fmtClock(sec);
+  }
+  function adjustClock(st, deltaSeconds){
+    const current = getElapsedSeconds(st);
+    st.clock.elapsedBase = Math.max(0, current + deltaSeconds);
+    if(st.clock.running){ st.clock.lastUpdate = Date.now(); }
+  }
+  function esc(str){
+    return (str||'').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function initials(name){
+    return (name||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase() || '?';
+  }
+
+  const SPORTS = [
+    {id:'futbol', name:'Fútbol'},
+    {id:'baloncesto', name:'Baloncesto'},
+    {id:'voleibol', name:'Voleibol'},
+    {id:'generico', name:'Otro / Genérico'}
+  ];
+
+  const PERIOD_LABELS_BY_SPORT = {
+    futbol: {
+      programado:'Por comenzar', '1T':'1er Tiempo', 'descanso':'Descanso', '2T':'2do Tiempo',
+      'et1':'Prórroga 1', 'et2':'Prórroga 2', 'pen':'Tanda de Penales', 'fin':'Finalizado'
+    },
+    baloncesto: {
+      programado:'Por comenzar', 'c1':'Cuarto 1', 'c2':'Cuarto 2', 'descanso':'Descanso',
+      'c3':'Cuarto 3', 'c4':'Cuarto 4', 'et1':'Prórroga', 'fin':'Finalizado'
+    },
+    voleibol: {
+      programado:'Por comenzar', 's1':'Set 1', 's2':'Set 2', 's3':'Set 3', 's4':'Set 4', 's5':'Set 5 (decisivo)', 'fin':'Finalizado'
+    },
+    generico: {
+      programado:'Por comenzar', 'curso':'En curso', 'descanso':'Descanso', 'fin':'Finalizado'
+    }
+  };
+  function periodLabelsFor(sport){ return PERIOD_LABELS_BY_SPORT[sport] || PERIOD_LABELS_BY_SPORT.generico; }
+  const DEFAULT_PERIOD_BY_SPORT = {futbol:'1T', baloncesto:'c1', voleibol:'s1', generico:'curso'};
+
+  // ---------- OVERLAY RENDER (used by overlay view AND control preview) ----------
+  window.__handleLogoError = function(img, color, text){
+    const div = document.createElement('div');
+    div.className = 'ov-badge';
+    div.style.background = color;
+    div.textContent = text;
+    img.replaceWith(div);
+  };
+
+  function teamLogoHtml(team){
+    if(team.logo){
+      const fallbackText = initials(team.short||team.name);
+      return '<img class="ov-logo" src="'+esc(team.logo)+'" alt="" onerror="window.__handleLogoError(this,\''+esc(team.color)+'\',\''+esc(fallbackText)+'\')">';
+    }
+    return '<div class="ov-badge" style="background:'+esc(team.color)+'">'+esc(initials(team.short||team.name))+'</div>';
+  }
+
+  function renderOverlayHTML(s){
+    const elapsed = getElapsedSeconds(s);
+    const labels = periodLabelsFor(s.sport);
+    const periodLabel = labels[s.period] || s.period;
+    const isLive = s.period !== 'programado' && s.period !== 'fin';
+    const showClockNow = s.showClock && s.period !== 'programado' && s.period !== 'fin';
+
+    let html = '';
+    if(s.tournamentName){
+      html += '<div class="ov-tourney">';
+      if(s.tournamentLogo) html += '<img src="'+esc(s.tournamentLogo)+'" alt="">';
+      html += (isLive ? '<span class="ov-live-dot"></span>' : '') + '<b>'+esc(s.tournamentName)+'</b></div>';
+    }
+
+    html += '<div class="ov-bar" style="background:'+esc(s.theme.barBg)+';">';
+    html += '<div class="ov-team"><div style="width:4px;align-self:stretch;background:'+esc(s.teamA.color)+';border-radius:3px;margin-right:2px;"></div>'+teamLogoHtml(s.teamA)+'<div class="ov-tname" style="color:'+esc(s.theme.nameTextColor)+';">'+esc(s.teamA.short || s.teamA.name)+'</div></div>';
+    html += '<div class="ov-score" style="background:'+esc(s.theme.scoreBg)+';color:'+esc(s.theme.scoreTextColor)+';">'+s.teamA.score+'</div>';
+    html += '<div class="ov-center" style="background:'+esc(s.theme.centerBg)+';">';
+    if(showClockNow){
+      const clockText = fmtClockForFormat(elapsed, s.clockFormat);
+      html += '<div class="ov-clock" style="color:'+esc(s.theme.clockColor)+';">'+clockText+(s.stoppage>0 ? ' <span class="ov-stoppage" style="color:'+esc(s.theme.clockColor)+';">+'+s.stoppage+'\'</span>' : '')+'</div>';
+    }
+    if(s.showUnderClockLogo && s.underClockLogo){
+      html += '<img class="ov-under-clock-logo" style="max-width:'+s.underClockLogoSize+'px;max-height:'+s.underClockLogoSize+'px;" src="'+esc(s.underClockLogo)+'" alt="" onerror="this.style.display=\'none\'">';
+    }
+    if(s.centerMode === 'periodo'){
+      html += '<div class="ov-period" style="color:'+esc(s.theme.centerTextColor)+';">'+esc(periodLabel)+'</div>';
+    } else if(s.centerMode === 'logo' && s.centerLogo){
+      html += '<img class="ov-center-logo" style="max-width:'+s.centerLogoSize+'px;max-height:'+s.centerLogoSize+'px;" src="'+esc(s.centerLogo)+'" alt="" onerror="this.style.display=\'none\'">';
+    } else if(s.centerMode === 'texto' && s.centerText){
+      html += '<div class="ov-period ov-center-text" style="color:'+esc(s.theme.centerTextColor)+';">'+esc(s.centerText)+'</div>';
+    }
+    html += '</div>';
+    html += '<div class="ov-score" style="background:'+esc(s.theme.scoreBg)+';color:'+esc(s.theme.scoreTextColor)+';">'+s.teamB.score+'</div>';
+    html += '<div class="ov-team right"><div style="width:4px;align-self:stretch;background:'+esc(s.teamB.color)+';border-radius:3px;margin-left:2px;"></div>'+teamLogoHtml(s.teamB)+'<div class="ov-tname" style="color:'+esc(s.theme.nameTextColor)+';">'+esc(s.teamB.short || s.teamB.name)+'</div></div>';
+    html += '</div>';
+
+    if(s.penalties.active){
+      const kicksA = s.penalties.kicks.filter(k=>k.team==='A');
+      const kicksB = s.penalties.kicks.filter(k=>k.team==='B');
+      const scoreA = kicksA.filter(k=>k.result==='gol').length;
+      const scoreB = kicksB.filter(k=>k.result==='gol').length;
+      html += '<div class="ov-pens">';
+      html += '<span class="ov-pscore">'+scoreA+'</span>';
+      html += '<div class="ov-pdots">'+kicksA.map(k=>'<span class="ov-pdot '+k.result+'"></span>').join('')+'</div>';
+      html += '<span class="plabel">PENALES</span>';
+      html += '<div class="ov-pdots">'+kicksB.map(k=>'<span class="ov-pdot '+k.result+'"></span>').join('')+'</div>';
+      html += '<span class="ov-pscore">'+scoreB+'</span>';
+      html += '</div>';
+    }
+    return html;
+  }
+
+  // ================= OVERLAY MODE =================
+  function initOverlay(){
+    const app = document.getElementById('app');
+    app.innerHTML = '<div class="ov-root" id="ovRoot"></div>';
+    const root = document.getElementById('ovRoot');
+
+    function tick(){ root.innerHTML = renderOverlayHTML(state); }
+
+    dbRef().on('value', (snap)=>{
+      const val = snap.val();
+      if(val){ state = Object.assign(defaultState(), val); }
+      tick();
+    });
+    setInterval(tick, 1000);
+  }
+
+  // ================= CONTROL MODE =================
+  function initControl(){
+    render();
+    loadState().then(()=>{ render(); });
+    setInterval(()=>{
+      // refresh clock display + preview each second locally
+      const clockEl = document.getElementById('clockDisplay');
+      if(clockEl) clockEl.textContent = fmtClock(getElapsedSeconds(state));
+      const preview = document.getElementById('previewOverlay');
+      if(preview) preview.innerHTML = renderOverlayHTML(state);
+    }, 1000);
+  }
+
+  function updateURL(){
+    try{
+      const url = new URL(location.href);
+      url.searchParams.set('id', MATCH_ID);
+      url.searchParams.set('view','control');
+      history.replaceState(null,'',url.toString());
+    }catch(e){ /* en vista previa (about:srcdoc) el navegador bloquea esto; no pasa nada */ }
+  }
+
+  function linksFor(id){
+    try{
+      const url = new URL(location.href);
+      url.searchParams.set('id', id);
+      url.searchParams.set('view','overlay');
+      const overlay = url.toString();
+      url.searchParams.set('view','control');
+      const control = url.toString();
+      return {overlay, control};
+    }catch(e){
+      return {
+        overlay: '(publica el artefacto para ver el link real) ?id='+id+'&view=overlay',
+        control: '(publica el artefacto para ver el link real) ?id='+id+'&view=control'
+      };
+    }
+  }
+
+  function render(){
+    updateURL();
+    const app = document.getElementById('app');
+    const links = linksFor(MATCH_ID);
+    const s = state;
+
+    app.innerHTML = `
+    <div class="control-wrap">
+      <div class="topbar">
+        <div class="brand">
+          <div class="mark">MP</div>
+          <div>
+            <h1>Marcador Pro</h1>
+            <span>Panel de control &middot; se sincroniza con el overlay en tiempo real</span>
+          </div>
+        </div>
+        <div class="match-id-box">
+          ID del partido:
+          <input id="matchIdInput" type="text" value="${esc(MATCH_ID)}">
+          <button id="goMatchBtn">Ir</button>
+          <button id="newMatchBtn">Nuevo ID</button>
+        </div>
+      </div>
+
+      <div class="layout">
+        <div class="main-col">
+
+          <div class="preview-frame">
+            <span class="preview-label">Vista previa del overlay (así se ve en OBS)</span>
+            <div id="previewOverlay">${renderOverlayHTML(s)}</div>
+          </div>
+
+          <div style="height:20px"></div>
+
+          <div class="card">
+            <div class="card-head"><h2>Torneo / Competición</h2></div>
+            <div class="card-body">
+              <div class="field">
+                <label>Tipo de deporte / marcador</label>
+                <select id="sportSelect">
+                  ${SPORTS.map(sp=>`<option value="${sp.id}" ${s.sport===sp.id?'selected':''}>${sp.name}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label>Selecciona un torneo</label>
+                <select id="tournamentPreset">
+                  ${TOURNAMENTS.map(t=>`<option value="${t.id}" ${s.tournamentPreset===t.id?'selected':''}>${t.name}</option>`).join('')}
+                </select>
+              </div>
+              <div class="row2">
+                <div class="field">
+                  <label>Nombre del torneo (visible en overlay)</label>
+                  <input id="tournamentName" type="text" value="${esc(s.tournamentName)}">
+                </div>
+                <div class="field">
+                  <label>Logo del torneo (URL, opcional)</label>
+                  <input id="tournamentLogo" type="url" placeholder="https://..." value="${esc(s.tournamentLogo)}">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Equipos</h2></div>
+            <div class="card-body">
+              <div class="teams-grid">
+                ${teamFormHtml('A', s.teamA)}
+                ${teamFormHtml('B', s.teamB)}
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Marcador y tiempo</h2>
+              <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);">
+                Cronómetro en overlay
+                <div class="switch ${s.showClock?'on':''}" id="clockVisibleToggle"><div class="knob"></div></div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="score-controls">
+                ${scorePanelHtml('A', s.teamA)}
+                ${scorePanelHtml('B', s.teamB)}
+              </div>
+
+              <div class="clock-row">
+                <div class="clock-display" id="clockDisplay">${fmtClock(getElapsedSeconds(s))}</div>
+                <button class="clock-btn primary" id="clockToggleBtn">${s.clock.running ? 'Pausar' : 'Iniciar'}</button>
+                <button class="clock-btn" id="clockResetBtn">Reiniciar</button>
+                <div style="display:flex;gap:6px;">
+                  <button class="clock-btn" id="clockMinus10sBtn" title="Quitar 10 segundos">−10s</button>
+                  <button class="clock-btn" id="clockPlus10sBtn" title="Agregar 10 segundos">+10s</button>
+                  <button class="clock-btn" id="clockMinus1Btn" title="Quitar 1 minuto">−1'</button>
+                  <button class="clock-btn" id="clockPlus1Btn" title="Agregar 1 minuto">+1'</button>
+                </div>
+                <div class="stoppage-field">
+                  Añadido:
+                  <input type="number" id="stoppageInput" min="0" max="99" value="${s.stoppage}">
+                  <span>min</span>
+                </div>
+                <div class="field" style="margin:0;flex:1;min-width:160px;">
+                  <select id="periodSelect">
+                    ${Object.entries(periodLabelsFor(s.sport)).map(([k,v])=>`<option value="${k}" ${s.period===k?'selected':''}>${v}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div class="field" style="margin-top:0;">
+                <label>Formato del reloj en el overlay</label>
+                <select id="clockFormatSelect">
+                  <option value="mmss" ${s.clockFormat==='mmss'?'selected':''}>Como está actualmente (00:00, minutos y segundos)</option>
+                  <option value="minute" ${s.clockFormat==='minute'?'selected':''}>Minuto de partido, estilo 90' (solo minutos, ej: 23')</option>
+                </select>
+              </div>
+              <div style="font-size:11px;color:var(--muted);">Apaga "Cronómetro en overlay" para deportes que no llevan reloj corrido (voleibol, sets, marcador de puntos) — el número desaparece del overlay pero el reloj sigue corriendo aquí si lo necesitas.</div>
+
+              <div class="field" style="margin-top:16px;margin-bottom:8px;">
+                <div class="toggle-row">
+                  <label style="margin:0;">Logo debajo del cronómetro</label>
+                  <div class="switch ${s.showUnderClockLogo?'on':''}" id="underClockLogoToggle"><div class="knob"></div></div>
+                </div>
+              </div>
+              <div class="field ${s.showUnderClockLogo ? '' : 'hidden'}" style="margin-bottom:0;">
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <button type="button" class="clock-btn" style="padding:8px 12px;font-size:12px;" id="uploadUnderClockLogoBtn">Subir imagen</button>
+                  <input type="file" accept="image/*" id="underClockLogoFileInput" class="hidden">
+                  <span style="font-size:11px;color:var(--muted);">${s.underClockLogo && s.underClockLogo.startsWith('data:') ? 'Imagen cargada ✓' : 'o pega un link abajo'}</span>
+                </div>
+                <input type="url" placeholder="https://..." id="underClockLogoUrl" value="${s.underClockLogo && s.underClockLogo.startsWith('data:') ? '' : esc(s.underClockLogo)}" style="margin-top:8px;">
+                <label style="display:flex;justify-content:space-between;margin-top:10px;margin-bottom:4px;">Tamaño <span>${s.underClockLogoSize}px</span></label>
+                <input type="range" id="underClockLogoSizeInput" min="14" max="60" value="${s.underClockLogoSize}" style="width:100%;">
+              </div>
+
+              <div class="field" style="margin-top:16px;">
+                <label>Centro del overlay (debajo del reloj / logo)</label>
+                <select id="centerModeSelect">
+                  <option value="periodo" ${s.centerMode==='periodo'?'selected':''}>Mostrar período / estado (1T, Set 2...)</option>
+                  <option value="logo" ${s.centerMode==='logo'?'selected':''}>Mostrar un logo</option>
+                  <option value="texto" ${s.centerMode==='texto'?'selected':''}>Mostrar un texto personalizado</option>
+                  <option value="oculto" ${s.centerMode==='oculto'?'selected':''}>Ocultar (nada)</option>
+                </select>
+              </div>
+              <div class="field ${s.centerMode==='texto' ? '' : 'hidden'}" style="margin-bottom:0;">
+                <label>Texto central</label>
+                <input type="text" id="centerTextInput" maxlength="40" placeholder="Ej: Final del torneo" value="${esc(s.centerText)}">
+              </div>
+              <div class="field ${s.centerMode==='logo' ? '' : 'hidden'}" style="margin-bottom:0;">
+                <label>Logo central</label>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <button type="button" class="clock-btn" style="padding:8px 12px;font-size:12px;" id="uploadCenterLogoBtn">Subir imagen</button>
+                  <input type="file" accept="image/*" id="centerLogoFileInput" class="hidden">
+                  <span style="font-size:11px;color:var(--muted);">${s.centerLogo && s.centerLogo.startsWith('data:') ? 'Imagen cargada ✓' : 'o pega un link abajo'}</span>
+                </div>
+                <input type="url" placeholder="https://..." id="centerLogoUrl" value="${s.centerLogo && s.centerLogo.startsWith('data:') ? '' : esc(s.centerLogo)}" style="margin-top:8px;">
+                <label style="display:flex;justify-content:space-between;margin-top:10px;margin-bottom:4px;">Tamaño <span>${s.centerLogoSize}px</span></label>
+                <input type="range" id="centerLogoSizeInput" min="14" max="80" value="${s.centerLogoSize}" style="width:100%;">
+              </div>
+            </div>
+          </div>
+
+          <div class="card ${s.sport!=='futbol' ? 'hidden' : ''}">
+            <div class="card-head">
+              <h2>Tanda de penales</h2>
+              <div class="switch ${s.penalties.active?'on':''}" id="penToggle"><div class="knob"></div></div>
+            </div>
+            <div class="card-body ${s.penalties.active ? '' : 'hidden'}" id="penBody">
+              ${penaltiesHtml(s)}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Colores del marcador</h2></div>
+            <div class="card-body">
+              <div class="row2">
+                <div class="field">
+                  <label>Fondo de la barra</label>
+                  <input type="color" class="color-input" id="themeBarBg" value="${s.theme.barBg}">
+                </div>
+                <div class="field">
+                  <label>Fondo de los números</label>
+                  <input type="color" class="color-input" id="themeScoreBg" value="${s.theme.scoreBg}">
+                </div>
+              </div>
+              <div class="row2">
+                <div class="field">
+                  <label>Color de acento (en vivo / torneo)</label>
+                  <input type="color" class="color-input" id="themeAccent" value="${s.theme.accent}">
+                </div>
+                <div class="field">
+                  <label>Color de los números del marcador (goles)</label>
+                  <input type="color" class="color-input" id="themeScoreTextColor" value="${s.theme.scoreTextColor}">
+                </div>
+              </div>
+              <div class="row2">
+                <div class="field">
+                  <label>Color de las letras del nombre de los equipos</label>
+                  <input type="color" class="color-input" id="themeNameTextColor" value="${s.theme.nameTextColor}">
+                </div>
+                <div class="field">
+                  <label>Fondo del centro (donde está el reloj)</label>
+                  <input type="color" class="color-input" id="themeCenterBg" value="${s.theme.centerBg}">
+                </div>
+              </div>
+              <div class="row2">
+                <div class="field">
+                  <label>Color de los números del cronómetro</label>
+                  <input type="color" class="color-input" id="themeClockColor" value="${s.theme.clockColor}">
+                </div>
+                <div class="field">
+                  <label>Color del texto del centro (período / texto)</label>
+                  <input type="color" class="color-input" id="themeCenterTextColor" value="${s.theme.centerTextColor}">
+                </div>
+              </div>
+              <button type="button" class="reset-btn" id="resetThemeBtn" style="border-color:var(--line);color:var(--muted);">Restablecer colores por defecto</button>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="side-col">
+          <div class="card">
+            <div class="card-head"><h2>Enlaces para el stream</h2></div>
+            <div class="card-body">
+              <div class="field">
+                <label>Enlace de overlay (pégalo en OBS &rarr; Fuente de navegador)</label>
+                <div class="link-row">
+                  <input readonly value="${esc(links.overlay)}" id="overlayLinkInput">
+                  <button data-copy="overlayLinkInput">Copiar</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Enlace de control (para manejar el marcador)</label>
+                <div class="link-row">
+                  <input readonly value="${esc(links.control)}" id="controlLinkInput">
+                  <button data-copy="controlLinkInput">Copiar</button>
+                </div>
+              </div>
+              <p class="link-note">Sube este archivo a tu dominio/hosting y usa esa URL con <b>?view=overlay</b> como fuente de navegador en OBS (fondo transparente, tamaño sugerido 720×160). Usa la URL con <b>?view=control</b> en cualquier dispositivo para manejar el marcador — los cambios se reflejan en el overlay casi al instante.</p>
+              <p class="link-note">¿Vas a llevar varios partidos a la vez? Cambia el <b>ID del partido</b> arriba para crear marcadores independientes, cada uno con su propio par de enlaces.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Reiniciar</h2></div>
+            <div class="card-body">
+              <button class="reset-btn" id="resetMatchBtn">Restablecer este marcador</button>
+              <div class="status-pill">Guardado automáticamente</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    `;
+
+    attachHandlers();
+  }
+
+  function teamFormHtml(key, team){
+    return `
+      <div class="team-block">
+        <div class="tt"><span class="team-dot" id="teamDot-${key}" style="background:${esc(team.color)}"></span>Equipo ${key}</div>
+        <div class="field">
+          <label>Nombre completo</label>
+          <input type="text" data-team="${key}" data-f="name" value="${esc(team.name)}">
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Nombre corto</label>
+            <input type="text" maxlength="15" data-team="${key}" data-f="short" value="${esc(team.short)}">
+          </div>
+          <div class="field">
+            <label>Color</label>
+            <input type="color" class="color-input" data-team="${key}" data-f="color" value="${team.color}">
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>Escudo</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="clock-btn" style="padding:8px 12px;font-size:12px;" data-upload="${key}">Subir imagen</button>
+            <input type="file" accept="image/*" data-upload-input="${key}" class="hidden">
+            <span style="font-size:11px;color:var(--muted);">${team.logo && team.logo.startsWith('data:') ? 'Imagen cargada ✓' : 'o pega un link abajo'}</span>
+          </div>
+          <input type="url" placeholder="https://..." data-team="${key}" data-f="logo" value="${team.logo && team.logo.startsWith('data:') ? '' : esc(team.logo)}" style="margin-top:8px;">
+          <div style="font-size:10.5px;color:var(--muted);margin-top:5px;line-height:1.4;">Si usas un link, debe ser el enlace directo a la imagen (termina en .png/.jpg/.svg), no el de la página donde la viste.</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function scorePanelHtml(key, team){
+    return `
+      <div class="score-panel">
+        <div class="name" id="scoreName-${key}">${esc(team.short || team.name)}</div>
+        <div class="score-big">${team.score}</div>
+        <div class="score-btns">
+          <button class="sbtn" data-score="${key}" data-d="-1">−</button>
+          <button class="sbtn" data-score="${key}" data-d="1">+</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function penaltiesHtml(s){
+    const kicksA = s.penalties.kicks.filter(k=>k.team==='A');
+    const kicksB = s.penalties.kicks.filter(k=>k.team==='B');
+    const scoreA = kicksA.filter(k=>k.result==='gol').length;
+    const scoreB = kicksB.filter(k=>k.result==='gol').length;
+    const nextTeam = nextPenaltyTeam(s);
+    const nextName = nextTeam==='A' ? (s.teamA.short||s.teamA.name) : (s.teamB.short||s.teamB.name);
+
+    return `
+      <div class="turn-note">Turno: ${esc(nextName)}</div>
+      <div class="pen-team">
+        <div class="pen-team-name"><span>${esc(s.teamA.short||s.teamA.name)}</span><span class="pen-score">${scoreA}</span></div>
+        <div class="pen-dots">${kicksA.map(k=>`<div class="pen-dot ${k.result}">${k.result==='gol'?'✓':'✕'}</div>`).join('') || '<span style="color:var(--muted);font-size:12px;">Sin patadas aún</span>'}</div>
+      </div>
+      <div class="pen-team">
+        <div class="pen-team-name"><span>${esc(s.teamB.short||s.teamB.name)}</span><span class="pen-score">${scoreB}</span></div>
+        <div class="pen-dots">${kicksB.map(k=>`<div class="pen-dot ${k.result}">${k.result==='gol'?'✓':'✕'}</div>`).join('') || '<span style="color:var(--muted);font-size:12px;">Sin patadas aún</span>'}</div>
+      </div>
+      <div class="pen-actions">
+        <button class="gol-btn" id="penGolBtn">⚽ Gol (${esc(nextName)})</button>
+        <button class="fallo-btn" id="penFalloBtn">✕ Fallo (${esc(nextName)})</button>
+      </div>
+      <button class="pen-undo" id="penUndoBtn">Deshacer última patada</button>
+      <div class="field" style="margin-top:14px;margin-bottom:0;">
+        <label>¿Quién patea primero?</label>
+        <select id="penStartTeam">
+          <option value="A" ${s.penalties.startTeam==='A'?'selected':''}>${esc(s.teamA.short||s.teamA.name)}</option>
+          <option value="B" ${s.penalties.startTeam==='B'?'selected':''}>${esc(s.teamB.short||s.teamB.name)}</option>
+        </select>
+      </div>
+    `;
+  }
+
+  function nextPenaltyTeam(s){
+    const total = s.penalties.kicks.length;
+    const other = s.penalties.startTeam === 'A' ? 'B' : 'A';
+    return total % 2 === 0 ? s.penalties.startTeam : other;
+  }
+
+  function attachHandlers(){
+    document.getElementById('goMatchBtn').onclick = ()=>{
+      const v = document.getElementById('matchIdInput').value.trim().replace(/[^a-zA-Z0-9_-]/g,'');
+      if(v){ MATCH_ID = v; switchMatch(); }
+    };
+    document.getElementById('newMatchBtn').onclick = ()=>{
+      MATCH_ID = 'partido' + Math.random().toString(36).slice(2,7);
+      switchMatch();
+    };
+
+    document.querySelectorAll('[data-copy]').forEach(btn=>{
+      btn.onclick = ()=>{
+        const input = document.getElementById(btn.getAttribute('data-copy'));
+        input.select();
+        navigator.clipboard && navigator.clipboard.writeText(input.value).catch(()=>{});
+        btn.textContent = '¡Copiado!';
+        setTimeout(()=>{ btn.textContent = 'Copiar'; }, 1200);
+      };
+    });
+
+    document.getElementById('sportSelect').onchange = (e)=>{
+      state.sport = e.target.value;
+      state.period = DEFAULT_PERIOD_BY_SPORT[state.sport] || 'programado';
+      if(state.sport !== 'futbol'){ state.penalties.active = false; }
+      render(); saveStateNow();
+    };
+    document.getElementById('clockVisibleToggle').onclick = ()=>{
+      state.showClock = !state.showClock;
+      render(); saveStateNow();
+    };
+    document.getElementById('centerModeSelect').onchange = (e)=>{
+      state.centerMode = e.target.value;
+      render(); saveStateNow();
+    };
+    document.getElementById('underClockLogoToggle').onclick = ()=>{
+      state.showUnderClockLogo = !state.showUnderClockLogo;
+      render(); saveStateNow();
+    };
+    const uploadUnderClockBtn = document.getElementById('uploadUnderClockLogoBtn');
+    if(uploadUnderClockBtn){
+      uploadUnderClockBtn.onclick = ()=>{ document.getElementById('underClockLogoFileInput').click(); };
+      document.getElementById('underClockLogoFileInput').onchange = (e)=>{
+        const file = e.target.files[0];
+        if(!file) return;
+        if(file.size > 1.5*1024*1024){
+          alert('La imagen pesa mucho. Usa una imagen más liviana (menos de 1.5MB).');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = ()=>{
+          state.underClockLogo = reader.result;
+          render(); saveStateNow();
+        };
+        reader.readAsDataURL(file);
+      };
+      const underClockLogoUrl = document.getElementById('underClockLogoUrl');
+      underClockLogoUrl.oninput = (e)=>{ state.underClockLogo = e.target.value; syncPreview(); saveStateDebounced(); };
+      underClockLogoUrl.onblur = ()=>{ render(); };
+      const underClockLogoSizeInput = document.getElementById('underClockLogoSizeInput');
+      underClockLogoSizeInput.oninput = (e)=>{
+        state.underClockLogoSize = parseInt(e.target.value,10);
+        e.target.previousElementSibling.querySelector('span').textContent = state.underClockLogoSize+'px';
+        syncPreview(); saveStateDebounced();
+      };
+    }
+    const uploadCenterBtn = document.getElementById('uploadCenterLogoBtn');
+    if(uploadCenterBtn){
+      uploadCenterBtn.onclick = ()=>{ document.getElementById('centerLogoFileInput').click(); };
+      document.getElementById('centerLogoFileInput').onchange = (e)=>{
+        const file = e.target.files[0];
+        if(!file) return;
+        if(file.size > 1.5*1024*1024){
+          alert('La imagen pesa mucho. Usa una imagen más liviana (menos de 1.5MB).');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = ()=>{
+          state.centerLogo = reader.result;
+          render(); saveStateNow();
+        };
+        reader.readAsDataURL(file);
+      };
+      const centerLogoUrl = document.getElementById('centerLogoUrl');
+      centerLogoUrl.oninput = (e)=>{ state.centerLogo = e.target.value; syncPreview(); saveStateDebounced(); };
+      centerLogoUrl.onblur = ()=>{ render(); };
+      const centerLogoSizeInput = document.getElementById('centerLogoSizeInput');
+      centerLogoSizeInput.oninput = (e)=>{
+        state.centerLogoSize = parseInt(e.target.value,10);
+        e.target.previousElementSibling.querySelector('span').textContent = state.centerLogoSize+'px';
+        syncPreview(); saveStateDebounced();
+      };
+    }
+    const centerTextInput = document.getElementById('centerTextInput');
+    if(centerTextInput){
+      centerTextInput.oninput = (e)=>{ state.centerText = e.target.value; syncPreview(); saveStateDebounced(); };
+      centerTextInput.onblur = ()=>{ render(); };
+    }
+
+    document.getElementById('tournamentPreset').onchange = (e)=>{
+      const preset = TOURNAMENTS.find(t=>t.id===e.target.value);
+      state.tournamentPreset = preset.id;
+      if(preset.id !== 'custom'){ state.tournamentName = preset.name; }
+      render(); saveStateDebounced();
+    };
+    document.getElementById('tournamentName').oninput = (e)=>{ state.tournamentName = e.target.value; syncPreview(); saveStateDebounced(); };
+    document.getElementById('tournamentLogo').oninput = (e)=>{ state.tournamentLogo = e.target.value; syncPreview(); saveStateDebounced(); };
+
+    document.querySelectorAll('[data-team]').forEach(el=>{
+      el.oninput = (e)=>{
+        const key = el.getAttribute('data-team');
+        const f = el.getAttribute('data-f');
+        const teamObj = key==='A' ? state.teamA : state.teamB;
+        const caret = el.selectionStart;
+        teamObj[f] = f==='short' ? el.value.toUpperCase() : el.value;
+        if(f==='short' && caret!==null && caret!==undefined){
+          requestAnimationFrame(()=>{ try{ el.setSelectionRange(caret, caret); }catch(_){} });
+        }
+        syncPreview(); saveStateDebounced();
+        const nameEl = document.getElementById('scoreName-'+key);
+        if(nameEl) nameEl.textContent = teamObj.short || teamObj.name;
+        const dotEl = document.getElementById('teamDot-'+key);
+        if(dotEl && f==='color') dotEl.style.background = teamObj.color;
+      };
+      el.onblur = ()=>{ render(); };
+    });
+
+    document.querySelectorAll('[data-upload]').forEach(btn=>{
+      btn.onclick = ()=>{
+        const key = btn.getAttribute('data-upload');
+        document.querySelector('[data-upload-input="'+key+'"]').click();
+      };
+    });
+    document.querySelectorAll('[data-upload-input]').forEach(inp=>{
+      inp.onchange = (e)=>{
+        const key = inp.getAttribute('data-upload-input');
+        const file = e.target.files[0];
+        if(!file) return;
+        if(file.size > 1.5*1024*1024){
+          alert('La imagen pesa mucho. Usa un escudo más liviano (menos de 1.5MB), idealmente un PNG con fondo transparente.');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = ()=>{
+          const teamObj = key==='A' ? state.teamA : state.teamB;
+          teamObj.logo = reader.result;
+          render(); saveStateNow();
+        };
+        reader.readAsDataURL(file);
+      };
+    });
+
+    document.querySelectorAll('[data-score]').forEach(btn=>{
+      btn.onclick = ()=>{
+        const key = btn.getAttribute('data-score');
+        const d = parseInt(btn.getAttribute('data-d'),10);
+        const teamObj = key==='A' ? state.teamA : state.teamB;
+        teamObj.score = Math.max(0, teamObj.score + d);
+        render(); saveStateNow();
+      };
+    });
+
+    document.getElementById('clockToggleBtn').onclick = ()=>{
+      if(state.clock.running){
+        state.clock.elapsedBase = getElapsedSeconds(state);
+        state.clock.running = false;
+      } else {
+        state.clock.lastUpdate = Date.now();
+        state.clock.running = true;
+      }
+      render(); saveStateNow();
+    };
+    document.getElementById('clockResetBtn').onclick = ()=>{
+      state.clock.elapsedBase = 0;
+      state.clock.running = false;
+      state.clock.lastUpdate = Date.now();
+      render(); saveStateNow();
+    };
+    document.getElementById('clockMinus10sBtn').onclick = ()=>{
+      adjustClock(state, -10);
+      render(); saveStateNow();
+    };
+    document.getElementById('clockPlus10sBtn').onclick = ()=>{
+      adjustClock(state, 10);
+      render(); saveStateNow();
+    };
+    document.getElementById('clockMinus1Btn').onclick = ()=>{
+      adjustClock(state, -60);
+      render(); saveStateNow();
+    };
+    document.getElementById('clockPlus1Btn').onclick = ()=>{
+      adjustClock(state, 60);
+      render(); saveStateNow();
+    };
+    document.getElementById('clockFormatSelect').onchange = (e)=>{
+      state.clockFormat = e.target.value;
+      render(); saveStateNow();
+    };
+
+    ['themeBarBg','themeScoreBg','themeAccent','themeScoreTextColor','themeNameTextColor','themeCenterBg','themeClockColor','themeCenterTextColor'].forEach(id=>{
+      const el = document.getElementById(id);
+      const map = {themeBarBg:'barBg', themeScoreBg:'scoreBg', themeAccent:'accent', themeScoreTextColor:'scoreTextColor', themeNameTextColor:'nameTextColor', themeCenterBg:'centerBg', themeClockColor:'clockColor', themeCenterTextColor:'centerTextColor'};
+      el.oninput = (e)=>{ state.theme[map[id]] = e.target.value; syncPreview(); saveStateDebounced(); };
+      el.onchange = ()=>{ saveStateNow(); };
+    });
+    document.getElementById('resetThemeBtn').onclick = ()=>{
+      state.theme = {barBg:'#0B1220', scoreBg:'#1E2A50', accent:'#F5B942', scoreTextColor:'#FFFFFF', nameTextColor:'#FFFFFF', centerBg:'#161F3D', clockColor:'#F5B942', centerTextColor:'#8592AD'};
+      render(); saveStateNow();
+    };
+    document.getElementById('stoppageInput').oninput = (e)=>{
+      state.stoppage = parseInt(e.target.value,10) || 0;
+      syncPreview(); saveStateDebounced();
+    };
+    document.getElementById('periodSelect').onchange = (e)=>{
+      state.period = e.target.value;
+      render(); saveStateNow();
+    };
+
+    document.getElementById('penToggle').onclick = ()=>{
+      state.penalties.active = !state.penalties.active;
+      if(state.penalties.active) state.period = 'pen';
+      render(); saveStateNow();
+    };
+
+    const penGol = document.getElementById('penGolBtn');
+    const penFalloBtn = document.getElementById('penFalloBtn');
+    const penUndo = document.getElementById('penUndoBtn');
+    const penStart = document.getElementById('penStartTeam');
+    if(penGol){
+      penGol.onclick = ()=>{ addPenaltyKick('gol'); };
+      penFalloBtn.onclick = ()=>{ addPenaltyKick('fallo'); };
+      penUndo.onclick = ()=>{ state.penalties.kicks.pop(); render(); saveStateNow(); };
+      penStart.onchange = (e)=>{ state.penalties.startTeam = e.target.value; render(); saveStateNow(); };
+    }
+
+    document.getElementById('resetMatchBtn').onclick = ()=>{
+      if(confirm('¿Restablecer nombres, escudos, marcador, tiempo y penales de este marcador?')){
+        state = defaultState();
+        render(); saveStateNow();
+      }
+    };
+  }
+
+  function addPenaltyKick(result){
+    const team = nextPenaltyTeam(state);
+    state.penalties.kicks.push({team, result});
+    render(); saveStateNow();
+  }
+
+  function syncPreview(){
+    const preview = document.getElementById('previewOverlay');
+    if(preview) preview.innerHTML = renderOverlayHTML(state);
+  }
+
+  function switchMatch(){
+    if(VIEW === 'overlay'){ dbRef().off(); }
+    DB_PATH_HOLDER.path = 'scoreboards/' + MATCH_ID;
+    state = defaultState();
+    loadState().then(()=>{ render(); });
+  }
+
+  if(VIEW === 'overlay'){
+    initOverlay();
+  } else {
+    initControl();
+  }
+})();
+</script>
+</body>
+</html>
