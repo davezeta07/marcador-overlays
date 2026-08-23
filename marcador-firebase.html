@@ -154,6 +154,28 @@ input,select{font-family:var(--font-ui);}
 .ov-pdot.fallo{background:var(--red);border-color:var(--red);}
 .ov-pscore{font-family:var(--font-mono);font-weight:700;font-size:18px;color:#fff;}
 
+/* Banner de eventos (gol/cambio/tarjetas) */
+.ev-banner{position:fixed;left:50%;bottom:26px;display:flex;align-items:center;gap:14px;padding:14px 24px;border-radius:14px;border:1.5px solid;box-shadow:0 16px 40px rgba(0,0,0,0.5);max-width:520px;color:#fff;}
+.ev-icon{font-size:34px;line-height:1;flex-shrink:0;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3));}
+.ev-content{display:flex;flex-direction:column;gap:4px;}
+.ev-title{font-family:var(--font-cond);font-weight:700;font-size:15px;letter-spacing:1px;text-transform:uppercase;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.ev-team-tag{font-size:11px;padding:2px 8px;border-radius:5px;color:#0b1220;font-weight:700;}
+.ev-player{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.ev-dorsal{font-family:var(--font-mono);font-weight:700;font-size:18px;background:rgba(255,255,255,0.2);padding:2px 9px;border-radius:6px;flex-shrink:0;}
+.ev-pname{font-family:var(--font-cond);font-weight:600;font-size:20px;letter-spacing:.3px;white-space:normal;word-break:break-word;max-width:340px;}
+.ev-sub-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.ev-sub-tag{font-size:10px;font-weight:700;letter-spacing:.6px;padding:2px 7px;border-radius:5px;background:rgba(255,255,255,0.2);flex-shrink:0;}
+.ev-sub-name{font-family:var(--font-cond);font-weight:600;font-size:16px;word-break:break-word;max-width:300px;}
+@keyframes evSlideIn{from{transform:translateX(-50%) translateY(60px);opacity:0;} to{transform:translateX(-50%) translateY(0);opacity:1;}}
+@keyframes evSlideOut{from{transform:translateX(-50%) translateY(0);opacity:1;} to{transform:translateX(-50%) translateY(60px);opacity:0;}}
+
+/* Panel de control: tipos de evento */
+.ev-type-btns{display:flex;gap:6px;flex-wrap:wrap;}
+.ev-type-btn{padding:8px 12px;border-radius:7px;border:1px solid var(--line);background:var(--panel-3);color:var(--muted);font-size:12px;font-weight:600;}
+.ev-type-btn.active{background:var(--amber);color:#1a1206;border-color:var(--amber);}
+.ev-subgroup{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px;}
+.ev-subgroup .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-bottom:8px;}
+
 .empty-hint{color:var(--muted);font-size:13px;padding:40px;text-align:center;}
 </style>
 </head>
@@ -218,6 +240,7 @@ input,select{font-family:var(--font-ui);}
       centerLogoSize:34,
       theme:{barBg:'#0B1220', scoreBg:'#1E2A50', accent:'#F5B942', scoreTextColor:'#FFFFFF', nameTextColor:'#FFFFFF', centerBg:'#161F3D', clockColor:'#F5B942', centerTextColor:'#8592AD'},
       penalties:{active:false, kicks:[], startTeam:'A'},
+      eventBanner:{type:'gol', team:'A', player:'', dorsal:'', playerIn:'', dorsalIn:'', playerOut:'', dorsalOut:'', customTitle:'', triggerAt:0},
       updatedAt:Date.now()
     };
   }
@@ -317,6 +340,59 @@ input,select{font-family:var(--font-ui);}
     return '<div class="ov-badge" style="background:'+esc(team.color)+'">'+esc(initials(team.short||team.name))+'</div>';
   }
 
+  const EVENT_TYPES = [
+    {id:'gol', label:'GOL'},
+    {id:'cambio', label:'CAMBIO'},
+    {id:'roja', label:'TARJETA ROJA'},
+    {id:'amarilla', label:'TARJETA AMARILLA'},
+    {id:'personalizado', label:'PERSONALIZADO'}
+  ];
+  const EVENT_TYPE_META = {
+    gol:{label:'GOL', icon:'⚽', bg:'linear-gradient(135deg, rgba(61,220,151,0.97), rgba(29,140,95,0.97))', border:'rgba(61,220,151,0.6)'},
+    cambio:{label:'CAMBIO', icon:'🔄', bg:'linear-gradient(135deg, rgba(91,140,255,0.97), rgba(43,80,180,0.97))', border:'rgba(91,140,255,0.6)'},
+    roja:{label:'TARJETA ROJA', icon:'🟥', bg:'linear-gradient(135deg, rgba(255,93,93,0.97), rgba(170,30,30,0.97))', border:'rgba(255,93,93,0.6)'},
+    amarilla:{label:'TARJETA AMARILLA', icon:'🟨', bg:'linear-gradient(135deg, rgba(245,185,66,0.97), rgba(180,120,10,0.97))', border:'rgba(245,185,66,0.6)'},
+    personalizado:{label:'EVENTO', icon:'📢', bg:'linear-gradient(135deg, rgba(150,110,255,0.97), rgba(90,50,180,0.97))', border:'rgba(150,110,255,0.6)'}
+  };
+  const EV_ANIM_MS = 450, EV_HOLD_MS = 5500;
+
+  function renderEventBanner(s){
+    const eb = s.eventBanner;
+    if(!eb || !eb.triggerAt) return '';
+    const elapsed = Date.now() - eb.triggerAt;
+    const total = EV_ANIM_MS + EV_HOLD_MS + EV_ANIM_MS;
+    if(elapsed < 0 || elapsed > total) return '';
+
+    let styleExtra;
+    if(elapsed < EV_ANIM_MS){
+      styleExtra = 'animation:evSlideIn '+EV_ANIM_MS+'ms ease forwards;animation-delay:'+(-elapsed)+'ms;';
+    } else if(elapsed > EV_ANIM_MS + EV_HOLD_MS){
+      const localElapsed = elapsed - (EV_ANIM_MS + EV_HOLD_MS);
+      styleExtra = 'animation:evSlideOut '+EV_ANIM_MS+'ms ease forwards;animation-delay:'+(-localElapsed)+'ms;';
+    } else {
+      styleExtra = 'transform:translateX(-50%) translateY(0);opacity:1;';
+    }
+
+    const meta = EVENT_TYPE_META[eb.type] || EVENT_TYPE_META.gol;
+    const teamObj = eb.team === 'A' ? s.teamA : s.teamB;
+    let bodyHtml;
+    if(eb.type === 'cambio'){
+      bodyHtml = '<div class="ev-sub-row"><span class="ev-sub-tag">SALE</span><span class="ev-sub-name">'+esc(eb.playerOut)+(eb.dorsalOut ? ' #'+esc(eb.dorsalOut) : '')+'</span></div>'+
+        '<div class="ev-sub-row"><span class="ev-sub-tag">ENTRA</span><span class="ev-sub-name">'+esc(eb.playerIn)+(eb.dorsalIn ? ' #'+esc(eb.dorsalIn) : '')+'</span></div>';
+    } else {
+      bodyHtml = '<div class="ev-player">'+(eb.dorsal ? '<span class="ev-dorsal">#'+esc(eb.dorsal)+'</span>' : '')+(eb.player ? '<span class="ev-pname">'+esc(eb.player)+'</span>' : '')+'</div>';
+    }
+    const titleText = (eb.type==='personalizado' && eb.customTitle) ? eb.customTitle : meta.label;
+
+    return '<div class="ev-banner" style="background:'+meta.bg+';border-color:'+meta.border+';'+styleExtra+'">'+
+      '<div class="ev-icon">'+meta.icon+'</div>'+
+      '<div class="ev-content">'+
+        '<div class="ev-title">'+esc(titleText)+' <span class="ev-team-tag" style="background:'+esc(teamObj.color)+'">'+esc(teamObj.short||teamObj.name)+'</span></div>'+
+        bodyHtml+
+      '</div>'+
+    '</div>';
+  }
+
   function renderOverlayHTML(s){
     const elapsed = getElapsedSeconds(s);
     const labels = periodLabelsFor(s.sport);
@@ -367,6 +443,7 @@ input,select{font-family:var(--font-ui);}
       html += '<span class="ov-pscore">'+scoreB+'</span>';
       html += '</div>';
     }
+    html += renderEventBanner(s);
     return html;
   }
 
@@ -383,7 +460,7 @@ input,select{font-family:var(--font-ui);}
       if(val){ state = Object.assign(defaultState(), val); }
       tick();
     });
-    setInterval(tick, 1000);
+    setInterval(tick, 300);
   }
 
   // ================= CONTROL MODE =================
@@ -396,7 +473,7 @@ input,select{font-family:var(--font-ui);}
       if(clockEl) clockEl.textContent = fmtClock(getElapsedSeconds(state));
       const preview = document.getElementById('previewOverlay');
       if(preview) preview.innerHTML = renderOverlayHTML(state);
-    }, 1000);
+    }, 300);
   }
 
   function updateURL(){
@@ -596,6 +673,31 @@ input,select{font-family:var(--font-ui);}
           </div>
 
           <div class="card">
+            <div class="card-head"><h2>Evento en vivo (gol, cambio, tarjetas...)</h2></div>
+            <div class="card-body">
+              <div class="field">
+                <label>Equipo</label>
+                <select id="evTeamSelect">
+                  <option value="A" ${s.eventBanner.team==='A'?'selected':''}>${esc(s.teamA.short||s.teamA.name)}</option>
+                  <option value="B" ${s.eventBanner.team==='B'?'selected':''}>${esc(s.teamB.short||s.teamB.name)}</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Tipo de evento</label>
+                <div class="ev-type-btns">
+                  ${EVENT_TYPES.map(t=>`<button type="button" class="ev-type-btn ${s.eventBanner.type===t.id?'active':''}" data-evtype="${t.id}">${t.label}</button>`).join('')}
+                </div>
+              </div>
+              ${eventFieldsHtml(s.eventBanner)}
+              <div style="display:flex;gap:8px;margin-top:6px;">
+                <button type="button" class="clock-btn primary" id="evTriggerBtn" style="flex:1;">Mostrar en el overlay</button>
+                <button type="button" class="clock-btn" id="evHideBtn">Ocultar ahora</button>
+              </div>
+              <div style="font-size:11px;color:var(--muted);margin-top:8px;">Aparece abajo del overlay con animación durante unos segundos y se oculta solo.</div>
+            </div>
+          </div>
+
+          <div class="card">
             <div class="card-head"><h2>Colores del marcador</h2></div>
             <div class="card-body">
               <div class="row2">
@@ -722,6 +824,65 @@ input,select{font-family:var(--font-ui);}
         <div class="score-btns">
           <button class="sbtn" data-score="${key}" data-d="-1">−</button>
           <button class="sbtn" data-score="${key}" data-d="1">+</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function eventFieldsHtml(eb){
+    if(eb.type === 'cambio'){
+      return `
+        <div class="ev-subgroup">
+          <div class="lbl">Sale</div>
+          <div class="row2">
+            <div class="field" style="margin-bottom:0;">
+              <input type="text" maxlength="60" placeholder="Nombre del jugador" data-ev="playerOut" value="${esc(eb.playerOut)}">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <input type="text" maxlength="6" placeholder="Dorsal" data-ev="dorsalOut" value="${esc(eb.dorsalOut)}">
+            </div>
+          </div>
+        </div>
+        <div class="ev-subgroup" style="margin-bottom:14px;">
+          <div class="lbl">Entra</div>
+          <div class="row2">
+            <div class="field" style="margin-bottom:0;">
+              <input type="text" maxlength="60" placeholder="Nombre del jugador" data-ev="playerIn" value="${esc(eb.playerIn)}">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <input type="text" maxlength="6" placeholder="Dorsal" data-ev="dorsalIn" value="${esc(eb.dorsalIn)}">
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    if(eb.type === 'personalizado'){
+      return `
+        <div class="field">
+          <label>Título del evento</label>
+          <input type="text" maxlength="60" placeholder="Ej: MVP del partido" data-ev="customTitle" value="${esc(eb.customTitle)}">
+        </div>
+        <div class="row2">
+          <div class="field" style="margin-bottom:14px;">
+            <label>Jugador (opcional)</label>
+            <input type="text" maxlength="60" placeholder="Nombre del jugador" data-ev="player" value="${esc(eb.player)}">
+          </div>
+          <div class="field" style="margin-bottom:14px;">
+            <label>Dorsal (opcional)</label>
+            <input type="text" maxlength="6" placeholder="Dorsal" data-ev="dorsal" value="${esc(eb.dorsal)}">
+          </div>
+        </div>
+      `;
+    }
+    return `
+      <div class="row2">
+        <div class="field" style="margin-bottom:14px;">
+          <label>Jugador</label>
+          <input type="text" maxlength="60" placeholder="Nombre del jugador" data-ev="player" value="${esc(eb.player)}">
+        </div>
+        <div class="field" style="margin-bottom:14px;">
+          <label>Dorsal</label>
+          <input type="text" maxlength="6" placeholder="Dorsal" data-ev="dorsal" value="${esc(eb.dorsal)}">
         </div>
       </div>
     `;
@@ -999,6 +1160,31 @@ input,select{font-family:var(--font-ui);}
       penUndo.onclick = ()=>{ state.penalties.kicks.pop(); render(); saveStateNow(); };
       penStart.onchange = (e)=>{ state.penalties.startTeam = e.target.value; render(); saveStateNow(); };
     }
+
+    document.getElementById('evTeamSelect').onchange = (e)=>{
+      state.eventBanner.team = e.target.value;
+      saveStateDebounced();
+    };
+    document.querySelectorAll('[data-evtype]').forEach(btn=>{
+      btn.onclick = ()=>{
+        state.eventBanner.type = btn.getAttribute('data-evtype');
+        render(); saveStateNow();
+      };
+    });
+    document.querySelectorAll('[data-ev]').forEach(el=>{
+      el.oninput = (e)=>{
+        state.eventBanner[el.getAttribute('data-ev')] = e.target.value;
+        saveStateDebounced();
+      };
+    });
+    document.getElementById('evTriggerBtn').onclick = ()=>{
+      state.eventBanner.triggerAt = Date.now();
+      render(); saveStateNow();
+    };
+    document.getElementById('evHideBtn').onclick = ()=>{
+      state.eventBanner.triggerAt = 0;
+      render(); saveStateNow();
+    };
 
     document.getElementById('resetMatchBtn').onclick = ()=>{
       if(confirm('¿Restablecer nombres, escudos, marcador, tiempo y penales de este marcador?')){
