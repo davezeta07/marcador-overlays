@@ -184,6 +184,9 @@ input,select{font-family:var(--font-ui);}
 
 <script>
 (function(){
+  window.addEventListener('error', (e)=>{
+    console.error('Error capturado en el marcador:', e.message, e.filename+':'+e.lineno);
+  });
   const params = new URLSearchParams(location.search);
   const VIEW = params.get('view') === 'overlay' ? 'overlay' : 'control';
   let MATCH_ID = (params.get('id') || 'partido1').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,40) || 'partido1';
@@ -258,7 +261,12 @@ input,select{font-family:var(--font-ui);}
 
   function saveStateNow(){
     state.updatedAt = Date.now();
-    dbRef().set(state).catch(()=>{});
+    try{
+      const clean = JSON.parse(JSON.stringify(state)); // limpia valores undefined que Firebase rechaza
+      dbRef().set(clean).catch((err)=>{ console.error('Error guardando en Firebase:', err); });
+    }catch(err){
+      console.error('Error preparando el guardado:', err);
+    }
   }
   function saveStateDebounced(){
     clearTimeout(saveTimer);
@@ -928,6 +936,69 @@ input,select{font-family:var(--font-ui);}
   }
 
   function attachHandlers(){
+    // --- Handlers del evento en vivo (van primero para que nunca dejen de funcionar
+    //     aunque algo más abajo en esta función falle) ---
+    try{
+      const evTeamSelectEl = document.getElementById('evTeamSelect');
+      if(evTeamSelectEl){
+        evTeamSelectEl.onchange = (e)=>{
+          state.eventBanner.team = e.target.value;
+          saveStateDebounced();
+        };
+      }
+      document.querySelectorAll('[data-evtype]').forEach(btn=>{
+        btn.onclick = ()=>{
+          state.eventBanner.type = btn.getAttribute('data-evtype');
+          render(); saveStateNow();
+        };
+      });
+      document.querySelectorAll('[data-ev]').forEach(el=>{
+        el.oninput = (e)=>{
+          state.eventBanner[el.getAttribute('data-ev')] = e.target.value;
+          saveStateDebounced();
+        };
+      });
+      const evTriggerBtnEl = document.getElementById('evTriggerBtn');
+      if(evTriggerBtnEl){
+        evTriggerBtnEl.onclick = ()=>{
+          state.eventBanner.triggerAt = Date.now();
+          render(); saveStateNow();
+        };
+      }
+      const evHideBtnEl = document.getElementById('evHideBtn');
+      if(evHideBtnEl){
+        evHideBtnEl.onclick = ()=>{
+          state.eventBanner.triggerAt = 0;
+          render(); saveStateNow();
+        };
+      }
+    }catch(err){ console.error('Error en handlers de evento en vivo:', err); }
+
+    try{
+      const clockVisibleToggleEl = document.getElementById('clockVisibleToggle');
+      if(clockVisibleToggleEl){
+        clockVisibleToggleEl.onclick = ()=>{
+          state.showClock = !state.showClock;
+          render(); saveStateNow();
+        };
+      }
+      const underClockLogoToggleEl = document.getElementById('underClockLogoToggle');
+      if(underClockLogoToggleEl){
+        underClockLogoToggleEl.onclick = ()=>{
+          state.showUnderClockLogo = !state.showUnderClockLogo;
+          render(); saveStateNow();
+        };
+      }
+      const penToggleEl = document.getElementById('penToggle');
+      if(penToggleEl){
+        penToggleEl.onclick = ()=>{
+          state.penalties.active = !state.penalties.active;
+          if(state.penalties.active) state.period = 'pen';
+          render(); saveStateNow();
+        };
+      }
+    }catch(err){ console.error('Error en interruptores (switches):', err); }
+
     document.getElementById('goMatchBtn').onclick = ()=>{
       const v = document.getElementById('matchIdInput').value.trim().replace(/[^a-zA-Z0-9_-]/g,'');
       if(v){ MATCH_ID = v; switchMatch(); }
@@ -953,16 +1024,8 @@ input,select{font-family:var(--font-ui);}
       if(state.sport !== 'futbol'){ state.penalties.active = false; }
       render(); saveStateNow();
     };
-    document.getElementById('clockVisibleToggle').onclick = ()=>{
-      state.showClock = !state.showClock;
-      render(); saveStateNow();
-    };
     document.getElementById('centerModeSelect').onchange = (e)=>{
       state.centerMode = e.target.value;
-      render(); saveStateNow();
-    };
-    document.getElementById('underClockLogoToggle').onclick = ()=>{
-      state.showUnderClockLogo = !state.showUnderClockLogo;
       render(); saveStateNow();
     };
     const uploadUnderClockBtn = document.getElementById('uploadUnderClockLogoBtn');
@@ -1144,12 +1207,6 @@ input,select{font-family:var(--font-ui);}
       render(); saveStateNow();
     };
 
-    document.getElementById('penToggle').onclick = ()=>{
-      state.penalties.active = !state.penalties.active;
-      if(state.penalties.active) state.period = 'pen';
-      render(); saveStateNow();
-    };
-
     const penGol = document.getElementById('penGolBtn');
     const penFalloBtn = document.getElementById('penFalloBtn');
     const penUndo = document.getElementById('penUndoBtn');
@@ -1160,31 +1217,6 @@ input,select{font-family:var(--font-ui);}
       penUndo.onclick = ()=>{ state.penalties.kicks.pop(); render(); saveStateNow(); };
       penStart.onchange = (e)=>{ state.penalties.startTeam = e.target.value; render(); saveStateNow(); };
     }
-
-    document.getElementById('evTeamSelect').onchange = (e)=>{
-      state.eventBanner.team = e.target.value;
-      saveStateDebounced();
-    };
-    document.querySelectorAll('[data-evtype]').forEach(btn=>{
-      btn.onclick = ()=>{
-        state.eventBanner.type = btn.getAttribute('data-evtype');
-        render(); saveStateNow();
-      };
-    });
-    document.querySelectorAll('[data-ev]').forEach(el=>{
-      el.oninput = (e)=>{
-        state.eventBanner[el.getAttribute('data-ev')] = e.target.value;
-        saveStateDebounced();
-      };
-    });
-    document.getElementById('evTriggerBtn').onclick = ()=>{
-      state.eventBanner.triggerAt = Date.now();
-      render(); saveStateNow();
-    };
-    document.getElementById('evHideBtn').onclick = ()=>{
-      state.eventBanner.triggerAt = 0;
-      render(); saveStateNow();
-    };
 
     document.getElementById('resetMatchBtn').onclick = ()=>{
       if(confirm('¿Restablecer nombres, escudos, marcador, tiempo y penales de este marcador?')){
