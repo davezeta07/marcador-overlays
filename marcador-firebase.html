@@ -251,11 +251,28 @@ input,select{font-family:var(--font-ui);}
   let state = defaultState();
   let saveTimer = null;
 
+  // Firebase no guarda arreglos ni objetos vacíos (los omite al escribir), así que al
+  // volver a cargar el estado hay que rellenar cualquier parte que haya quedado faltante,
+  // en vez de reemplazarla en bloque como hacía Object.assign.
+  function mergeWithDefaults(defaultVal, loadedVal){
+    if(Array.isArray(defaultVal)){
+      return Array.isArray(loadedVal) ? loadedVal : defaultVal;
+    }
+    if(defaultVal && typeof defaultVal === 'object'){
+      const out = {};
+      for(const key in defaultVal){
+        out[key] = mergeWithDefaults(defaultVal[key], loadedVal ? loadedVal[key] : undefined);
+      }
+      return out;
+    }
+    return (loadedVal !== undefined && loadedVal !== null) ? loadedVal : defaultVal;
+  }
+
   async function loadState(){
     try{
       const snap = await dbRef().once('value');
       const val = snap.val();
-      if(val){ state = Object.assign(defaultState(), val); }
+      if(val){ state = mergeWithDefaults(defaultState(), val); }
     }catch(e){ /* no existe todavía o falló la conexión */ }
   }
 
@@ -439,8 +456,9 @@ input,select{font-family:var(--font-ui);}
     html += '</div>';
 
     if(s.penalties.active){
-      const kicksA = s.penalties.kicks.filter(k=>k.team==='A');
-      const kicksB = s.penalties.kicks.filter(k=>k.team==='B');
+      const allKicksOv = (s.penalties && s.penalties.kicks) ? s.penalties.kicks : [];
+      const kicksA = allKicksOv.filter(k=>k.team==='A');
+      const kicksB = allKicksOv.filter(k=>k.team==='B');
       const scoreA = kicksA.filter(k=>k.result==='gol').length;
       const scoreB = kicksB.filter(k=>k.result==='gol').length;
       html += '<div class="ov-pens">';
@@ -465,7 +483,7 @@ input,select{font-family:var(--font-ui);}
 
     dbRef().on('value', (snap)=>{
       const val = snap.val();
-      if(val){ state = Object.assign(defaultState(), val); }
+      if(val){ state = mergeWithDefaults(defaultState(), val); }
       tick();
     });
     setInterval(tick, 300);
@@ -897,8 +915,9 @@ input,select{font-family:var(--font-ui);}
   }
 
   function penaltiesHtml(s){
-    const kicksA = s.penalties.kicks.filter(k=>k.team==='A');
-    const kicksB = s.penalties.kicks.filter(k=>k.team==='B');
+    const allKicks = (s.penalties && s.penalties.kicks) ? s.penalties.kicks : [];
+    const kicksA = allKicks.filter(k=>k.team==='A');
+    const kicksB = allKicks.filter(k=>k.team==='B');
     const scoreA = kicksA.filter(k=>k.result==='gol').length;
     const scoreB = kicksB.filter(k=>k.result==='gol').length;
     const nextTeam = nextPenaltyTeam(s);
@@ -930,7 +949,7 @@ input,select{font-family:var(--font-ui);}
   }
 
   function nextPenaltyTeam(s){
-    const total = s.penalties.kicks.length;
+    const total = (s.penalties && s.penalties.kicks) ? s.penalties.kicks.length : 0;
     const other = s.penalties.startTeam === 'A' ? 'B' : 'A';
     return total % 2 === 0 ? s.penalties.startTeam : other;
   }
