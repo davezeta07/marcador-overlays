@@ -154,8 +154,30 @@ input,select{font-family:var(--font-ui);}
 .ov-pdot.fallo{background:var(--red);border-color:var(--red);}
 .ov-pscore{font-family:var(--font-mono);font-weight:700;font-size:18px;color:#fff;}
 
+/* Recuadro de novedades */
+.changelog{max-width:1400px;margin:18px auto 0;padding:0 28px;}
+.changelog-box{background:linear-gradient(135deg,rgba(245,185,66,0.12),rgba(18,26,43,0.9));border:1px solid rgba(245,185,66,0.45);border-left:4px solid var(--amber);border-radius:12px;padding:16px 20px;position:relative;}
+.changelog-box h3{font-family:var(--font-cond);font-size:17px;letter-spacing:.4px;margin:0 0 2px;color:var(--amber);text-transform:uppercase;}
+.changelog-box .cl-date{font-size:11px;color:var(--muted);margin-bottom:12px;}
+.changelog-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+@media (max-width:760px){.changelog-cols{grid-template-columns:1fr;}}
+.changelog-box h4{font-size:12px;letter-spacing:.6px;text-transform:uppercase;margin:0 0 6px;color:var(--text);}
+.changelog-box ul{margin:0;padding-left:18px;font-size:12.5px;line-height:1.55;color:#cfd6e6;}
+.changelog-box li{margin-bottom:3px;}
+.changelog-close{position:absolute;top:10px;right:12px;background:var(--panel-3);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:5px 11px;font-size:12px;font-weight:600;}
+.changelog-close:hover{border-color:var(--amber);}
+
+/* Formas del marcador */
+.ov-bar.shape-pill{border-radius:999px;}
+.ov-bar.shape-pill .ov-team:first-child{padding-left:32px;}
+.ov-bar.shape-pill .ov-team.right{padding-right:32px;}
+.ov-bar.shape-angled{border:none;border-radius:0;box-shadow:none;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);}
+.ov-bar.shape-angled .ov-team:first-child{padding-left:34px;}
+.ov-bar.shape-angled .ov-team.right{padding-right:34px;}
+.ov-bar.shape-flat{border:none;border-top:3px solid var(--bar-accent,#F5B942);border-radius:3px;box-shadow:none;}
+
 /* Banner de eventos (gol/cambio/tarjetas) */
-.ev-banner{position:fixed;left:50%;bottom:26px;display:flex;align-items:center;gap:14px;padding:14px 24px;border-radius:14px;border:1.5px solid;box-shadow:0 16px 40px rgba(0,0,0,0.5);max-width:520px;color:#fff;}
+.ev-banner{position:relative;margin-top:4px;display:flex;align-items:center;gap:14px;padding:14px 24px;border-radius:14px;border:1.5px solid;box-shadow:0 16px 40px rgba(0,0,0,0.5);max-width:520px;color:#fff;}
 .ev-icon{font-size:34px;line-height:1;flex-shrink:0;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3));}
 .ev-content{display:flex;flex-direction:column;gap:4px;}
 .ev-title{font-family:var(--font-cond);font-weight:700;font-size:15px;letter-spacing:1px;text-transform:uppercase;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
@@ -166,8 +188,8 @@ input,select{font-family:var(--font-ui);}
 .ev-sub-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .ev-sub-tag{font-size:10px;font-weight:700;letter-spacing:.6px;padding:2px 7px;border-radius:5px;background:rgba(255,255,255,0.2);flex-shrink:0;}
 .ev-sub-name{font-family:var(--font-cond);font-weight:600;font-size:16px;word-break:break-word;max-width:300px;}
-@keyframes evSlideIn{from{transform:translateX(-50%) translateY(60px);opacity:0;} to{transform:translateX(-50%) translateY(0);opacity:1;}}
-@keyframes evSlideOut{from{transform:translateX(-50%) translateY(0);opacity:1;} to{transform:translateX(-50%) translateY(60px);opacity:0;}}
+@keyframes evSlideIn{from{transform:translateY(-28px) scale(.96);opacity:0;} to{transform:translateY(0) scale(1);opacity:1;}}
+@keyframes evSlideOut{from{transform:translateY(0) scale(1);opacity:1;} to{transform:translateY(-28px) scale(.96);opacity:0;}}
 
 /* Panel de control: tipos de evento */
 .ev-type-btns{display:flex;gap:6px;flex-wrap:wrap;}
@@ -212,17 +234,91 @@ input,select{font-family:var(--font-ui);}
   function dbRef(){ return db.ref(DB_PATH_HOLDER.path); }
   // ============================================================
 
-  const TOURNAMENTS = [
-    {id:'liga', name:'Liga Local', color:'#F5B942'},
-    {id:'copa', name:'Copa Nacional', color:'#3DDC97'},
-    {id:'champions', name:'Torneo de Campeones', color:'#5B8CFF'},
-    {id:'amistoso', name:'Partido Amistoso', color:'#8592AD'},
-    {id:'custom', name:'Torneo Personalizado', color:'#F5B942'}
+  // ---------- Novedades (se muestran una vez por versión) ----------
+  const CHANGELOG = {
+    version:'2026-12-06',
+    date:'6 de diciembre de 2026',
+    nuevo:[
+      '<b>16 estilos de competición</b>: Mundial 2026, LaLiga, Premier League, Bundesliga, Champions, Europa League, Conference League, Sudamericana, Libertadores, Liga FUTVE, Copa Venezuela, Liga Argentina, Copa Argentina, Supercopa Argentina, League One y Serie A, cada uno con sus colores y su forma.',
+      '<b>Selecciones con banderas</b>: elige el país y se llenan solos el nombre, la sigla (ARG, URU…) y la bandera.',
+      '<b>Avisos en vivo</b>: gol, cambio, tarjeta roja, tarjeta amarilla y uno personalizado, con nombre y dorsal. Salen debajo del marcador con animación y se quedan hasta que pulses "Quitar" (o puedes dejarlos temporales).',
+      '<b>Forma del marcador</b> (clásica, píldora, inclinada o plana) y botón para <b>subir el logo del torneo</b>.',
+      'Ajuste del reloj con −10s/+10s y −1\'/+1\', formato de minuto estilo 90\', logos con tamaño ajustable y colores 100% personalizables.'
+    ],
+    arreglos:[
+      'Los interruptores y los botones de tipo de aviso dejaban de responder: era un error al cargar los datos guardados en Firebase. Ya está corregido.',
+      'El guardado en Firebase ahora es más seguro y no se rompe con datos vacíos.',
+      'Los avisos ya no salen pegados al borde de abajo de la pantalla.',
+      'La vista previa del panel ahora se ve igual que el overlay real en OBS.'
+    ]
+  };
+  let changelogOpen = true;
+  try{ changelogOpen = localStorage.getItem('marcador_changelog_seen') !== CHANGELOG.version; }catch(e){}
+  function changelogHtml(){
+    if(!changelogOpen) return '';
+    return '<div class="changelog"><div class="changelog-box">'+
+      '<button type="button" class="changelog-close" id="changelogClose">Entendido</button>'+
+      '<h3>¡Novedades del marcador!</h3><div class="cl-date">Actualización del '+CHANGELOG.date+'</div>'+
+      '<div class="changelog-cols"><div><h4>✨ Agregado</h4><ul>'+CHANGELOG.nuevo.map(t=>'<li>'+t+'</li>').join('')+'</ul></div>'+
+      '<div><h4>🛠 Errores arreglados</h4><ul>'+CHANGELOG.arreglos.map(t=>'<li>'+t+'</li>').join('')+'</ul></div></div>'+
+    '</div></div>';
+  }
+
+  function mkTheme(bar, score, accent, center, o){
+    o = o || {};
+    return {barBg:bar, scoreBg:score, accent:accent, scoreTextColor:o.scoreText||'#FFFFFF', nameTextColor:o.nameText||'#FFFFFF',
+            centerBg:center, clockColor:o.clock||accent, centerTextColor:o.centerText||'#B8C0D4'};
+  }
+  // Cada competición: nombre, colores y forma. Todo se puede ajustar después a mano.
+  const SKINS = [
+    {id:'mundial2026', name:'MUNDIAL 2026', shape:'angled', theme:mkTheme('#0E1230','#2A2F7A','#41E0A0','#171C4F')},
+    {id:'laliga', name:'LALIGA EA SPORTS', shape:'flat', theme:mkTheme('#14141A','#FF4B44','#FF4B44','#1E1E26')},
+    {id:'premier', name:'PREMIER LEAGUE', shape:'pill', theme:mkTheme('#38003C','#00FF85','#00FF85','#4A0E52',{scoreText:'#38003C',centerText:'#E7C6EA'})},
+    {id:'bundesliga', name:'BUNDESLIGA', shape:'flat', theme:mkTheme('#D20515','#FFFFFF','#FFFFFF','#A30410',{scoreText:'#D20515',centerText:'#FFD9DC'})},
+    {id:'ucl', name:'UEFA CHAMPIONS LEAGUE', shape:'classic', theme:mkTheme('#06143A','#0B2A8A','#C9D8FF','#0A1F5E',{clock:'#FFFFFF'})},
+    {id:'uel', name:'UEFA EUROPA LEAGUE', shape:'angled', theme:mkTheme('#17120E','#FF7A00','#FF7A00','#241A12')},
+    {id:'uecl', name:'UEFA CONFERENCE LEAGUE', shape:'pill', theme:mkTheme('#06251A','#00A651','#3DDC84','#0B3326')},
+    {id:'sudamericana', name:'CONMEBOL SUDAMERICANA', shape:'classic', theme:mkTheme('#00263F','#7AC143','#7AC143','#033555',{scoreText:'#00263F'})},
+    {id:'libertadores', name:'CONMEBOL LIBERTADORES', shape:'angled', theme:mkTheme('#0A0A0A','#C9A227','#E6C34A','#17140A',{scoreText:'#0A0A0A'})},
+    {id:'futve', name:'LIGA FUTVE', shape:'classic', theme:mkTheme('#4A0A18','#F4C20D','#F4C20D','#5E1020',{scoreText:'#4A0A18'})},
+    {id:'copavenezuela', name:'COPA VENEZUELA', shape:'flat', theme:mkTheme('#0A1F5C','#CF142B','#FFD100','#0F2A78')},
+    {id:'ligaargentina', name:'LIGA ARGENTINA', shape:'pill', theme:mkTheme('#0B2447','#75AADB','#F6B40E','#12315F',{scoreText:'#0B2447'})},
+    {id:'copaargentina', name:'COPA ARGENTINA', shape:'classic', theme:mkTheme('#0E1B3D','#1E4FA3','#74ACDF','#16275A')},
+    {id:'supercopaargentina', name:'SUPERCOPA ARGENTINA', shape:'angled', theme:mkTheme('#0A1A33','#FFC72C','#FFC72C','#10264A',{scoreText:'#0A1A33'})},
+    {id:'leagueone', name:'LEAGUE ONE', shape:'flat', theme:mkTheme('#0D1B2E','#0069B4','#00C2FF','#13263F')},
+    {id:'seriea', name:'SERIE A', shape:'pill', theme:mkTheme('#0A1530','#0A5DFF','#2FD0FF','#101F46')},
+    {id:'selecciones', name:'SELECCIONES', shape:'classic', theme:mkTheme('#0B1220','#1E2A50','#F5B942','#161F3D')}
   ];
+  const TOURNAMENTS = SKINS.map(k=>({id:k.id, name:k.id==='selecciones' ? 'Selecciones (con banderas)' : k.name}))
+    .concat([{id:'custom', name:'Torneo Personalizado'}]);
+
+  function applySkin(sk){
+    state.tournamentName = sk.name;
+    state.tournamentLogo = '';
+    state.theme = Object.assign({}, sk.theme);
+    state.barShape = sk.shape;
+  }
+
+  // ---------- Banderas (imágenes de flagcdn.com; no dependen del sistema operativo) ----------
+  function flagUrl(code){ return 'https://flagcdn.com/w160/'+code+'.png'; }
+  const COUNTRY_GROUPS = [
+    {label:'Sudamérica', list:[['ar','ARG','Argentina'],['bo','BOL','Bolivia'],['br','BRA','Brasil'],['cl','CHI','Chile'],['co','COL','Colombia'],['ec','ECU','Ecuador'],['py','PAR','Paraguay'],['pe','PER','Perú'],['uy','URU','Uruguay'],['ve','VEN','Venezuela']]},
+    {label:'Norte y Centroamérica', list:[['us','USA','Estados Unidos'],['mx','MEX','México'],['ca','CAN','Canadá'],['cr','CRC','Costa Rica'],['pa','PAN','Panamá'],['hn','HON','Honduras'],['sv','SLV','El Salvador'],['gt','GUA','Guatemala'],['jm','JAM','Jamaica'],['ht','HAI','Haití'],['cu','CUB','Cuba'],['tt','TRI','Trinidad y Tobago'],['cw','CUW','Curazao'],['ni','NCA','Nicaragua'],['do','DOM','Rep. Dominicana']]},
+    {label:'Europa', list:[['es','ESP','España'],['pt','POR','Portugal'],['fr','FRA','Francia'],['de','GER','Alemania'],['it','ITA','Italia'],['gb-eng','ENG','Inglaterra'],['gb-sct','SCO','Escocia'],['gb-wls','WAL','Gales'],['ie','IRL','Irlanda'],['nl','NED','Países Bajos'],['be','BEL','Bélgica'],['ch','SUI','Suiza'],['at','AUT','Austria'],['hr','CRO','Croacia'],['rs','SRB','Serbia'],['ba','BIH','Bosnia y Herz.'],['si','SVN','Eslovenia'],['sk','SVK','Eslovaquia'],['cz','CZE','Chequia'],['pl','POL','Polonia'],['hu','HUN','Hungría'],['ro','ROU','Rumania'],['bg','BUL','Bulgaria'],['gr','GRE','Grecia'],['tr','TUR','Turquía'],['ua','UKR','Ucrania'],['ru','RUS','Rusia'],['dk','DEN','Dinamarca'],['se','SWE','Suecia'],['no','NOR','Noruega'],['fi','FIN','Finlandia'],['is','ISL','Islandia'],['al','ALB','Albania'],['mk','MKD','Macedonia del Norte'],['me','MNE','Montenegro'],['xk','KVX','Kosovo'],['ge','GEO','Georgia'],['am','ARM','Armenia'],['az','AZE','Azerbaiyán'],['il','ISR','Israel'],['lu','LUX','Luxemburgo'],['cy','CYP','Chipre'],['by','BLR','Bielorrusia'],['lt','LTU','Lituania'],['lv','LVA','Letonia'],['ee','EST','Estonia'],['md','MDA','Moldavia'],['mt','MLT','Malta']]},
+    {label:'África', list:[['ma','MAR','Marruecos'],['sn','SEN','Senegal'],['tn','TUN','Túnez'],['dz','ALG','Argelia'],['eg','EGY','Egipto'],['ng','NGA','Nigeria'],['gh','GHA','Ghana'],['ci','CIV','Costa de Marfil'],['cm','CMR','Camerún'],['za','RSA','Sudáfrica'],['ml','MLI','Malí'],['bf','BFA','Burkina Faso'],['cd','COD','RD Congo'],['cv','CPV','Cabo Verde'],['ao','ANG','Angola'],['gn','GUI','Guinea'],['ga','GAB','Gabón'],['zm','ZAM','Zambia'],['ke','KEN','Kenia'],['ug','UGA','Uganda']]},
+    {label:'Asia y Oceanía', list:[['jp','JPN','Japón'],['kr','KOR','Corea del Sur'],['kp','PRK','Corea del Norte'],['cn','CHN','China'],['au','AUS','Australia'],['nz','NZL','Nueva Zelanda'],['ir','IRN','Irán'],['iq','IRQ','Irak'],['sa','KSA','Arabia Saudita'],['qa','QAT','Catar'],['ae','UAE','Emiratos Árabes'],['jo','JOR','Jordania'],['uz','UZB','Uzbekistán'],['kw','KUW','Kuwait'],['om','OMA','Omán'],['bh','BHR','Baréin'],['sy','SYR','Siria'],['lb','LBN','Líbano'],['th','THA','Tailandia'],['vn','VNM','Vietnam'],['id','IDN','Indonesia'],['in','IND','India'],['ph','PHL','Filipinas'],['my','MYS','Malasia']]}
+  ];
+  function countryFieldHtml(key, team){
+    const sel = (team.logo||'');
+    return '<div class="field"><label>País (bandera automática)</label><select data-country="'+key+'"><option value="">Elegir país…</option>'+
+      COUNTRY_GROUPS.map(g=>'<optgroup label="'+g.label+'">'+g.list.map(c=>'<option value="'+c[0]+'" '+(sel===flagUrl(c[0])?'selected':'')+'>'+c[2]+' ('+c[1]+')</option>').join('')+'</optgroup>').join('')+
+      '</select></div>';
+  }
 
   function defaultState(){
     return {
-      tournamentPreset:'liga',
+      tournamentPreset:'custom',
+      barShape:'classic',
       tournamentName:'Liga Local',
       tournamentLogo:'',
       teamA:{name:'Equipo Local', short:'LOC', logo:'', color:'#F5B942', score:0},
@@ -243,7 +339,7 @@ input,select{font-family:var(--font-ui);}
       centerLogoSize:34,
       theme:{barBg:'#0B1220', scoreBg:'#1E2A50', accent:'#F5B942', scoreTextColor:'#FFFFFF', nameTextColor:'#FFFFFF', centerBg:'#161F3D', clockColor:'#F5B942', centerTextColor:'#8592AD'},
       penalties:{active:false, kicks:[], startTeam:'A'},
-      eventBanner:{type:'gol', team:'A', player:'', dorsal:'', playerIn:'', dorsalIn:'', playerOut:'', dorsalOut:'', customTitle:'', triggerAt:0},
+      eventBanner:{type:'gol', team:'A', player:'', dorsal:'', playerIn:'', dorsalIn:'', playerOut:'', dorsalOut:'', customTitle:'', triggerAt:0, hideAt:0, sticky:true},
       updatedAt:Date.now()
     };
   }
@@ -384,18 +480,37 @@ input,select{font-family:var(--font-ui);}
   function renderEventBanner(s){
     const eb = s.eventBanner;
     if(!eb || !eb.triggerAt) return '';
-    const elapsed = Date.now() - eb.triggerAt;
-    const total = EV_ANIM_MS + EV_HOLD_MS + EV_ANIM_MS;
-    if(elapsed < 0 || elapsed > total) return '';
+    const now = Date.now();
+    const elapsed = now - eb.triggerAt;
+    if(elapsed < 0) return '';
+    const hideAt = eb.hideAt || 0;
+    const hiding = hideAt >= eb.triggerAt;
 
     let styleExtra;
-    if(elapsed < EV_ANIM_MS){
-      styleExtra = 'animation:evSlideIn '+EV_ANIM_MS+'ms ease forwards;animation-delay:'+(-elapsed)+'ms;';
-    } else if(elapsed > EV_ANIM_MS + EV_HOLD_MS){
-      const localElapsed = elapsed - (EV_ANIM_MS + EV_HOLD_MS);
-      styleExtra = 'animation:evSlideOut '+EV_ANIM_MS+'ms ease forwards;animation-delay:'+(-localElapsed)+'ms;';
+    if(hiding){
+      // El usuario lo quitó (o se quitó solo): animación de salida y desaparece
+      const outElapsed = now - hideAt;
+      if(outElapsed > EV_ANIM_MS) return '';
+      styleExtra = 'animation:evSlideOut '+EV_ANIM_MS+'ms ease forwards;animation-delay:'+(-Math.max(0,outElapsed))+'ms;';
+    } else if(eb.sticky){
+      // Modo fijo: se queda hasta que se pulse "Quitar"
+      if(elapsed < EV_ANIM_MS){
+        styleExtra = 'animation:evSlideIn '+EV_ANIM_MS+'ms ease forwards;animation-delay:'+(-elapsed)+'ms;';
+      } else {
+        styleExtra = 'transform:none;opacity:1;';
+      }
     } else {
-      styleExtra = 'transform:translateX(-50%) translateY(0);opacity:1;';
+      // Modo temporal: se quita solo
+      const total = EV_ANIM_MS + EV_HOLD_MS + EV_ANIM_MS;
+      if(elapsed > total) return '';
+      if(elapsed < EV_ANIM_MS){
+        styleExtra = 'animation:evSlideIn '+EV_ANIM_MS+'ms ease forwards;animation-delay:'+(-elapsed)+'ms;';
+      } else if(elapsed > EV_ANIM_MS + EV_HOLD_MS){
+        const localElapsed = elapsed - (EV_ANIM_MS + EV_HOLD_MS);
+        styleExtra = 'animation:evSlideOut '+EV_ANIM_MS+'ms ease forwards;animation-delay:'+(-localElapsed)+'ms;';
+      } else {
+        styleExtra = 'transform:none;opacity:1;';
+      }
     }
 
     const meta = EVENT_TYPE_META[eb.type] || EVENT_TYPE_META.gol;
@@ -427,12 +542,12 @@ input,select{font-family:var(--font-ui);}
 
     let html = '';
     if(s.tournamentName){
-      html += '<div class="ov-tourney">';
+      html += '<div class="ov-tourney" style="background:'+esc(s.theme.barBg)+';border-color:'+esc(s.theme.accent)+';">';
       if(s.tournamentLogo) html += '<img src="'+esc(s.tournamentLogo)+'" alt="">';
-      html += (isLive ? '<span class="ov-live-dot"></span>' : '') + '<b>'+esc(s.tournamentName)+'</b></div>';
+      html += (isLive ? '<span class="ov-live-dot"></span>' : '') + '<b style="color:'+esc(s.theme.nameTextColor)+';">'+esc(s.tournamentName)+'</b></div>';
     }
 
-    html += '<div class="ov-bar" style="background:'+esc(s.theme.barBg)+';">';
+    html += '<div class="ov-bar shape-'+esc(s.barShape||'classic')+'" style="background:'+esc(s.theme.barBg)+';--bar-accent:'+esc(s.theme.accent)+';">';
     html += '<div class="ov-team"><div style="width:4px;align-self:stretch;background:'+esc(s.teamA.color)+';border-radius:3px;margin-right:2px;"></div>'+teamLogoHtml(s.teamA)+'<div class="ov-tname" style="color:'+esc(s.theme.nameTextColor)+';">'+esc(s.teamA.short || s.teamA.name)+'</div></div>';
     html += '<div class="ov-score" style="background:'+esc(s.theme.scoreBg)+';color:'+esc(s.theme.scoreTextColor)+';">'+s.teamA.score+'</div>';
     html += '<div class="ov-center" style="background:'+esc(s.theme.centerBg)+';">';
@@ -549,15 +664,18 @@ input,select{font-family:var(--font-ui);}
           <input id="matchIdInput" type="text" value="${esc(MATCH_ID)}">
           <button id="goMatchBtn">Ir</button>
           <button id="newMatchBtn">Nuevo ID</button>
+          <button id="changelogOpenBtn">Novedades</button>
         </div>
       </div>
+
+      ${changelogHtml()}
 
       <div class="layout">
         <div class="main-col">
 
           <div class="preview-frame">
             <span class="preview-label">Vista previa del overlay (así se ve en OBS)</span>
-            <div id="previewOverlay">${renderOverlayHTML(s)}</div>
+            <div id="previewOverlay" class="ov-root">${renderOverlayHTML(s)}</div>
           </div>
 
           <div style="height:20px"></div>
@@ -574,8 +692,9 @@ input,select{font-family:var(--font-ui);}
               <div class="field">
                 <label>Selecciona un torneo</label>
                 <select id="tournamentPreset">
-                  ${TOURNAMENTS.map(t=>`<option value="${t.id}" ${s.tournamentPreset===t.id?'selected':''}>${t.name}</option>`).join('')}
+                  ${(()=>{ const cur = TOURNAMENTS.some(t=>t.id===s.tournamentPreset) ? s.tournamentPreset : 'custom'; return TOURNAMENTS.map(t=>`<option value="${t.id}" ${cur===t.id?'selected':''}>${t.name}</option>`).join(''); })()}
                 </select>
+                <div style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4;">Al elegir una competición se aplican sus colores, su forma y su nombre. Después puedes ajustar todo a mano. Sube el logo oficial con el botón de al lado.</div>
               </div>
               <div class="row2">
                 <div class="field">
@@ -583,8 +702,13 @@ input,select{font-family:var(--font-ui);}
                   <input id="tournamentName" type="text" value="${esc(s.tournamentName)}">
                 </div>
                 <div class="field">
-                  <label>Logo del torneo (URL, opcional)</label>
-                  <input id="tournamentLogo" type="url" placeholder="https://..." value="${esc(s.tournamentLogo)}">
+                  <label>Logo del torneo</label>
+                  <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+                    <button type="button" class="clock-btn" style="padding:8px 12px;font-size:12px;" id="tournamentLogoUploadBtn">Subir imagen</button>
+                    <input type="file" accept="image/*" id="tournamentLogoFile" class="hidden">
+                    <span style="font-size:11px;color:var(--muted);">${s.tournamentLogo && s.tournamentLogo.startsWith('data:') ? 'Imagen cargada ✓' : 'o pega un link'}</span>
+                  </div>
+                  <input id="tournamentLogo" type="url" placeholder="https://..." value="${s.tournamentLogo && s.tournamentLogo.startsWith('data:') ? '' : esc(s.tournamentLogo)}">
                 </div>
               </div>
             </div>
@@ -594,8 +718,8 @@ input,select{font-family:var(--font-ui);}
             <div class="card-head"><h2>Equipos</h2></div>
             <div class="card-body">
               <div class="teams-grid">
-                ${teamFormHtml('A', s.teamA)}
-                ${teamFormHtml('B', s.teamB)}
+                ${teamFormHtml('A', s.teamA, s.tournamentPreset==='selecciones')}
+                ${teamFormHtml('B', s.teamB, s.tournamentPreset==='selecciones')}
               </div>
             </div>
           </div>
@@ -715,11 +839,15 @@ input,select{font-family:var(--font-ui);}
                 </div>
               </div>
               ${eventFieldsHtml(s.eventBanner)}
+              <div class="toggle-row" style="margin-bottom:12px;">
+                <label style="margin:0;font-size:12px;color:var(--text);">Dejarlo fijo hasta que yo lo quite</label>
+                <div class="switch ${s.eventBanner.sticky?'on':''}" id="evStickyToggle"><div class="knob"></div></div>
+              </div>
               <div style="display:flex;gap:8px;margin-top:6px;">
                 <button type="button" class="clock-btn primary" id="evTriggerBtn" style="flex:1;">Mostrar en el overlay</button>
-                <button type="button" class="clock-btn" id="evHideBtn">Ocultar ahora</button>
+                <button type="button" class="clock-btn" id="evHideBtn">Quitar</button>
               </div>
-              <div style="font-size:11px;color:var(--muted);margin-top:8px;">Aparece abajo del overlay con animación durante unos segundos y se oculta solo.</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:8px;">${s.eventBanner.sticky ? 'Se queda en pantalla hasta que pulses "Quitar".' : 'Aparece abajo del marcador unos segundos y se quita solo.'}</div>
             </div>
           </div>
 
@@ -766,6 +894,15 @@ input,select{font-family:var(--font-ui);}
                   <input type="color" class="color-input" id="themeCenterTextColor" value="${s.theme.centerTextColor}">
                 </div>
               </div>
+              <div class="field">
+                <label>Forma del marcador</label>
+                <select id="barShapeSelect">
+                  <option value="classic" ${(s.barShape||'classic')==='classic'?'selected':''}>Clásica (esquinas redondeadas)</option>
+                  <option value="pill" ${s.barShape==='pill'?'selected':''}>Píldora (muy redondeada)</option>
+                  <option value="angled" ${s.barShape==='angled'?'selected':''}>Inclinada (puntas en ángulo)</option>
+                  <option value="flat" ${s.barShape==='flat'?'selected':''}>Plana (línea de color arriba)</option>
+                </select>
+              </div>
               <button type="button" class="reset-btn" id="resetThemeBtn" style="border-color:var(--line);color:var(--muted);">Restablecer colores por defecto</button>
             </div>
           </div>
@@ -810,10 +947,11 @@ input,select{font-family:var(--font-ui);}
     attachHandlers();
   }
 
-  function teamFormHtml(key, team){
+  function teamFormHtml(key, team, showCountry){
     return `
       <div class="team-block">
         <div class="tt"><span class="team-dot" id="teamDot-${key}" style="background:${esc(team.color)}"></span>Equipo ${key}</div>
+        ${showCountry ? countryFieldHtml(key, team) : ''}
         <div class="field">
           <label>Nombre completo</label>
           <input type="text" data-team="${key}" data-f="name" value="${esc(team.name)}">
@@ -955,6 +1093,21 @@ input,select{font-family:var(--font-ui);}
   }
 
   function attachHandlers(){
+    try{
+      const clClose = document.getElementById('changelogClose');
+      if(clClose){
+        clClose.onclick = ()=>{
+          changelogOpen = false;
+          try{ localStorage.setItem('marcador_changelog_seen', CHANGELOG.version); }catch(e){}
+          render();
+        };
+      }
+      const clOpen = document.getElementById('changelogOpenBtn');
+      if(clOpen){
+        clOpen.onclick = ()=>{ changelogOpen = true; render(); window.scrollTo({top:0,behavior:'smooth'}); };
+      }
+    }catch(err){ console.error('Error en novedades:', err); }
+
     // --- Handlers del evento en vivo (van primero para que nunca dejen de funcionar
     //     aunque algo más abajo en esta función falle) ---
     try{
@@ -981,13 +1134,21 @@ input,select{font-family:var(--font-ui);}
       if(evTriggerBtnEl){
         evTriggerBtnEl.onclick = ()=>{
           state.eventBanner.triggerAt = Date.now();
+          state.eventBanner.hideAt = 0;
           render(); saveStateNow();
         };
       }
       const evHideBtnEl = document.getElementById('evHideBtn');
       if(evHideBtnEl){
         evHideBtnEl.onclick = ()=>{
-          state.eventBanner.triggerAt = 0;
+          if(state.eventBanner.triggerAt){ state.eventBanner.hideAt = Date.now(); }
+          render(); saveStateNow();
+        };
+      }
+      const evStickyToggleEl = document.getElementById('evStickyToggle');
+      if(evStickyToggleEl){
+        evStickyToggleEl.onclick = ()=>{
+          state.eventBanner.sticky = !state.eventBanner.sticky;
           render(); saveStateNow();
         };
       }
@@ -1108,13 +1269,47 @@ input,select{font-family:var(--font-ui);}
     }
 
     document.getElementById('tournamentPreset').onchange = (e)=>{
-      const preset = TOURNAMENTS.find(t=>t.id===e.target.value);
-      state.tournamentPreset = preset.id;
-      if(preset.id !== 'custom'){ state.tournamentName = preset.name; }
-      render(); saveStateDebounced();
+      state.tournamentPreset = e.target.value;
+      const sk = SKINS.find(k=>k.id===e.target.value);
+      if(sk){ applySkin(sk); }
+      render(); saveStateNow();
     };
     document.getElementById('tournamentName').oninput = (e)=>{ state.tournamentName = e.target.value; syncPreview(); saveStateDebounced(); };
     document.getElementById('tournamentLogo').oninput = (e)=>{ state.tournamentLogo = e.target.value; syncPreview(); saveStateDebounced(); };
+    try{
+      const tlUp = document.getElementById('tournamentLogoUploadBtn');
+      const tlFile = document.getElementById('tournamentLogoFile');
+      if(tlUp && tlFile){
+        tlUp.onclick = ()=>{ tlFile.click(); };
+        tlFile.onchange = (e)=>{
+          const file = e.target.files[0];
+          if(!file) return;
+          if(file.size > 1.5*1024*1024){ alert('La imagen pesa mucho. Usa una de menos de 1.5MB.'); return; }
+          const reader = new FileReader();
+          reader.onload = ()=>{ state.tournamentLogo = reader.result; render(); saveStateNow(); };
+          reader.readAsDataURL(file);
+        };
+      }
+      document.querySelectorAll('[data-country]').forEach(sel=>{
+        sel.onchange = (e)=>{
+          const key = sel.getAttribute('data-country');
+          const code = e.target.value;
+          if(!code) return;
+          let found = null;
+          COUNTRY_GROUPS.forEach(g=>g.list.forEach(c=>{ if(c[0]===code) found = c; }));
+          if(!found) return;
+          const teamObj = key==='A' ? state.teamA : state.teamB;
+          teamObj.name = found[2];
+          teamObj.short = found[1];
+          teamObj.logo = flagUrl(found[0]);
+          render(); saveStateNow();
+        };
+      });
+      const shapeSel = document.getElementById('barShapeSelect');
+      if(shapeSel){
+        shapeSel.onchange = (e)=>{ state.barShape = e.target.value; render(); saveStateNow(); };
+      }
+    }catch(err){ console.error('Error en selector de torneo/banderas:', err); }
 
     document.querySelectorAll('[data-team]').forEach(el=>{
       el.oninput = (e)=>{
