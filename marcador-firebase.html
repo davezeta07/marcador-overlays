@@ -154,6 +154,44 @@ input,select{font-family:var(--font-ui);}
 .ov-pdot.fallo{background:var(--red);border-color:var(--red);}
 .ov-pscore{font-family:var(--font-mono);font-weight:700;font-size:18px;color:#fff;}
 
+/* Diseños de transmisión real */
+.lg-stacked{display:flex;height:100px;border-radius:2px;box-shadow:0 10px 26px rgba(0,0,0,.45);overflow:hidden;}
+.st-left{width:100px;display:flex;flex-direction:column;}
+.st-logo{flex:1;display:flex;align-items:center;justify-content:center;padding:6px;}
+.st-logo .lg-tlogo{max-width:78px;max-height:38px;object-fit:contain;}
+.st-logo .lg-tname{font-family:var(--font-cond);font-weight:700;font-size:15px;text-align:center;line-height:1.05;text-transform:uppercase;}
+.st-clock{flex:1;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:23px;letter-spacing:.5px;}
+.st-mid{width:72px;display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:6px 0;}
+.st-mid .ov-logo,.st-mid .ov-badge{width:40px;height:40px;background:transparent;}
+.st-right{position:relative;width:78px;display:flex;flex-direction:column;padding-left:9px;}
+.st-sc{flex:1;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:34px;}
+.st-sep{height:2px;margin:0 8px;opacity:.9;}
+.st-strip{position:absolute;left:0;top:0;bottom:0;width:7px;display:flex;flex-direction:column;}
+.st-strip i{flex:1;}
+.lg-tag{display:flex;align-items:center;gap:12px;}
+.tg-league{font-family:var(--font-cond);font-weight:700;font-size:22px;letter-spacing:.5px;text-shadow:0 2px 6px rgba(0,0,0,.6);text-transform:uppercase;}
+.tg-league .lg-tlogo{height:36px;max-width:90px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));}
+.tg-bar{display:flex;align-items:stretch;border-radius:5px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.4);height:40px;}
+.tg-time{display:flex;align-items:center;padding:0 14px;font-family:var(--font-mono);font-weight:700;font-size:17px;white-space:nowrap;}
+.tg-team{display:flex;align-items:center;gap:8px;padding:0 12px;}
+.tg-team b{font-family:var(--font-cond);font-weight:600;font-size:19px;letter-spacing:.4px;text-transform:uppercase;}
+.tg-team .ov-logo,.tg-team .ov-badge{width:28px;height:28px;background:transparent;font-size:11px;}
+.tg-score{display:flex;align-items:center;gap:10px;padding:0 10px;font-family:var(--font-mono);font-weight:700;font-size:20px;white-space:nowrap;}
+.tg-score i{width:5px;align-self:stretch;margin:6px 0;border-radius:2px;}
+.lg-uefa{display:flex;align-items:stretch;border-radius:8px;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.45);height:54px;}
+.uf-logo{display:flex;align-items:center;justify-content:center;padding:0 16px;min-width:70px;}
+.uf-logo .lg-tlogo{height:34px;max-width:90px;object-fit:contain;}
+.uf-logo .lg-tname{font-family:var(--font-cond);font-weight:700;font-size:14px;line-height:1.05;text-align:center;max-width:110px;text-transform:uppercase;}
+.uf-main{display:flex;align-items:stretch;}
+.uf-team{display:flex;align-items:center;gap:10px;padding:0 16px;min-width:130px;}
+.uf-team.right{justify-content:flex-end;}
+.uf-team b{font-family:var(--font-cond);font-weight:600;font-size:22px;letter-spacing:.5px;text-transform:uppercase;}
+.uf-team .ov-logo,.uf-team .ov-badge{width:36px;height:36px;background:transparent;}
+.uf-score{display:flex;align-items:center;justify-content:center;min-width:46px;font-family:var(--font-mono);font-weight:700;font-size:28px;}
+.uf-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 14px;min-width:78px;}
+.uf-clock{font-family:var(--font-mono);font-weight:700;font-size:17px;}
+.uf-per{font-size:10px;letter-spacing:1px;font-weight:600;}
+
 /* Recuadro de novedades */
 .changelog{max-width:1400px;margin:18px auto 0;padding:0 28px;}
 .changelog-box{background:linear-gradient(135deg,rgba(245,185,66,0.12),rgba(18,26,43,0.9));border:1px solid rgba(245,185,66,0.45);border-left:4px solid var(--amber);border-radius:12px;padding:16px 20px;position:relative;}
@@ -236,20 +274,17 @@ input,select{font-family:var(--font-ui);}
 
   // ---------- Novedades (se muestran una vez por versión) ----------
   const CHANGELOG = {
-    version:'2026-12-06',
+    version:'2026-12-06b',
     date:'6 de diciembre de 2026',
     nuevo:[
-      '<b>16 estilos de competición</b>: Mundial 2026, LaLiga, Premier League, Bundesliga, Champions, Europa League, Conference League, Sudamericana, Libertadores, Liga FUTVE, Copa Venezuela, Liga Argentina, Copa Argentina, Supercopa Argentina, League One y Serie A, cada uno con sus colores y su forma.',
-      '<b>Selecciones con banderas</b>: elige el país y se llenan solos el nombre, la sigla (ARG, URU…) y la bandera.',
-      '<b>Avisos en vivo</b>: gol, cambio, tarjeta roja, tarjeta amarilla y uno personalizado, con nombre y dorsal. Salen debajo del marcador con animación y se quedan hasta que pulses "Quitar" (o puedes dejarlos temporales).',
-      '<b>Forma del marcador</b> (clásica, píldora, inclinada o plana) y botón para <b>subir el logo del torneo</b>.',
-      'Ajuste del reloj con −10s/+10s y −1\'/+1\', formato de minuto estilo 90\', logos con tamaño ajustable y colores 100% personalizables.'
+      '<b>Diseños como en la transmisión real</b>: LaLiga con su marcador vertical (logo, reloj, escudos y goles apilados) y Liga Argentina, Copa Argentina, Supercopa, FUTVE, Copa Venezuela y League One con el estilo compacto de una sola línea. Champions, Europa League, Conference, Libertadores, Sudamericana, Mundial, Premier, Bundesliga y Serie A usan una barra estilo UEFA/Conmebol.',
+      '<b>Selector de equipos por competición</b>: elige el equipo de LaLiga, Premier, Bundesliga, Serie A, League One, Liga Argentina, Copa Argentina, Supercopa, Liga FUTVE y Copa Venezuela. Champions, Europa y Conference traen clubes de toda Europa, y Libertadores y Sudamericana de toda Sudamérica. Tiene buscador.',
+      '<b>Biblioteca de escudos</b>: sube los escudos una sola vez (también varios a la vez) y se aplican solos al elegir ese equipo.',
+      'Nuevo selector <b>"Diseño del marcador"</b> para cambiar de diseño aunque no cambies de competición.'
     ],
     arreglos:[
-      'Los interruptores y los botones de tipo de aviso dejaban de responder: era un error al cargar los datos guardados en Firebase. Ya está corregido.',
-      'El guardado en Firebase ahora es más seguro y no se rompe con datos vacíos.',
-      'Los avisos ya no salen pegados al borde de abajo de la pantalla.',
-      'La vista previa del panel ahora se ve igual que el overlay real en OBS.'
+      'Las imágenes que subes ahora se reducen de tamaño automáticamente, así el marcador carga más rápido en OBS.',
+      'Si un equipo no tiene escudo, se muestra su sigla (por ejemplo RMA) en vez de una sola letra.'
     ]
   };
   let changelogOpen = true;
@@ -297,6 +332,535 @@ input,select{font-family:var(--font-ui);}
     state.tournamentLogo = '';
     state.theme = Object.assign({}, sk.theme);
     state.barShape = sk.shape;
+    state.layout = (typeof SKIN_LAYOUT !== 'undefined' && SKIN_LAYOUT[sk.id]) || 'classic';
+  }
+  // ======================= LISTAS DE EQUIPOS POR COMPETICIÓN =======================
+  // Formato: Nombre|SIGLA|COLOR (el color es opcional; si falta se genera uno)
+  function hslToHex(h,s,l){ s/=100; l/=100; const k=n=>(n+h/30)%12, a=s*Math.min(l,1-l);
+    const f=n=>{ const v=l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1))); return Math.round(255*v).toString(16).padStart(2,'0'); };
+    return '#'+f(0)+f(8)+f(4); }
+  function hashColor(name){ let h=0; for(let i=0;i<name.length;i++){ h=(h*31+name.charCodeAt(i))%360; } return hslToHex(h,55,40); }
+  function normName(x){ return (x||'').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,''); }
+  const LEAGUES = {};
+  function addLeague(id, name, body){
+    LEAGUES[id] = {id:id, name:name, teams: body.trim().split('\n').map(line=>{
+      const p = line.trim().split('|');
+      return {n:p[0], s:(p[1]||p[0].slice(0,3)).toUpperCase(), c: p[2] ? ('#'+p[2]) : hashColor(p[0])};
+    })};
+  }
+  addLeague('laliga','LaLiga EA Sports 2026-27',`
+Alavés|ALA|1B4F9C
+Athletic Club|ATH|E3001B
+Atlético de Madrid|ATM|CB3524
+Barcelona|BAR|A50044
+Celta de Vigo|CEL|8AC3EE
+Deportivo La Coruña|DEP|0B3C8C
+Elche|ELC|0A7A3B
+Espanyol|ESP|1E5BA8
+Getafe|GET|1C4FA0
+Levante|LEV|B4122C
+Málaga|MAL|2A6DB5
+Osasuna|OSA|C8102E
+Racing de Santander|RAC|0A7A3B
+Rayo Vallecano|RAY|E4002B
+Real Betis|BET|0BB363
+Real Madrid|RMA|E6E6E6
+Real Sociedad|RSO|0067B1
+Sevilla|SEV|D4001F
+Valencia|VAL|F5821F
+Villarreal|VIL|F5D000`);
+  addLeague('premier','Premier League 2026-27',`
+Arsenal|ARS|EF0107
+Aston Villa|AVL|670E36
+Bournemouth|BOU|DA291C
+Brentford|BRE|E30613
+Brighton|BHA|0057B8
+Chelsea|CHE|034694
+Coventry City|COV|59B6E8
+Crystal Palace|CRY|1B458F
+Everton|EVE|003399
+Fulham|FUL|E6E6E6
+Hull City|HUL|F5A81C
+Ipswich Town|IPS|0044AA
+Leeds United|LEE|FFCD00
+Liverpool|LIV|C8102E
+Manchester City|MCI|6CABDD
+Manchester United|MUN|DA291C
+Newcastle United|NEW|241F20
+Nottingham Forest|NFO|DD0000
+Sunderland|SUN|EB172B
+Tottenham Hotspur|TOT|132257`);
+  addLeague('bundesliga','Bundesliga 2026-27',`
+Bayern München|FCB|DC052D
+Borussia Dortmund|BVB|FDE100
+RB Leipzig|RBL|DD0741
+Bayer Leverkusen|B04|E32221
+VfB Stuttgart|VFB|E32219
+Eintracht Frankfurt|SGE|E1000F
+TSG Hoffenheim|TSG|1961B5
+Union Berlin|FCU|EB1923
+SC Freiburg|SCF|E2001A
+Mainz 05|M05|C3141E
+Borussia Mönchengladbach|BMG|00A650
+Werder Bremen|SVW|1D9053
+FC Augsburg|FCA|BA3733
+1. FC Köln|KOE|ED1C24
+Hamburger SV|HSV|0A3D91
+Schalke 04|S04|004D9D
+SV Elversberg|ELV|1E1E1E
+SC Paderborn|SCP|0054A6`);
+  addLeague('seriea','Serie A 2026-27',`
+Atalanta|ATA|1E71B8
+Bologna|BOL|1A2F48
+Cagliari|CAG|A6192E
+Como|COM|0B4EA2
+Fiorentina|FIO|5B2D8C
+Frosinone|FRO|F5D000
+Genoa|GEN|A6192E
+Inter|INT|0068A8
+Juventus|JUV|1E1E1E
+Lazio|LAZ|87CEEB
+Lecce|LEC|F5C400
+Milan|MIL|FB090B
+Monza|MON|D52B1E
+Napoli|NAP|12A0D7
+Parma|PAR|F5C400
+Roma|ROM|8E1F2F
+Sassuolo|SAS|00A550
+Torino|TOR|8A1538
+Udinese|UDI|1E1E1E
+Venezia|VEN|00724B`);
+  addLeague('leagueone','League One 2026-27',`
+AFC Wimbledon|WIM|1E4DA1
+Barnsley|BAR|E4002B
+Blackpool|BLP|F58220
+Bradford City|BRC|8A1538
+Bromley|BRO|1E1E1E
+Burton Albion|BUR|F5C400
+Cambridge United|CAM|F5A800
+Doncaster Rovers|DON|E4002B
+Huddersfield Town|HUD|0072CE
+Leicester City|LEI|003090
+Leyton Orient|LEY|E4002B
+Luton Town|LUT|F58220
+Mansfield Town|MAN|F5C400
+MK Dons|MKD|444444
+Notts County|NOT|1E1E1E
+Oxford United|OXF|F5C400
+Peterborough United|PET|0072CE
+Plymouth Argyle|PLY|0B6B3A
+Reading|REA|004494
+Sheffield Wednesday|SHW|0E4DA4
+Stevenage|STE|E4002B
+Stockport County|STK|0072CE
+Wigan Athletic|WIG|0072CE
+Wycombe Wanderers|WYC|7BC4E8`);
+  addLeague('lpf','Liga Profesional Argentina 2026',`
+Aldosivi|ALD|F5D000
+Argentinos Juniors|ARG|E4002B
+Atlético Tucumán|ATU|8DC8E8
+Banfield|BAN|0A7A3B
+Barracas Central|BCE|E4002B
+Belgrano|BEL|5BC0EB
+Boca Juniors|BOC|0B2A8A
+Central Córdoba (SdE)|CCO|1E1E1E
+Defensa y Justicia|DYJ|F5D000
+Deportivo Riestra|RIE|1E1E1E
+Estudiantes de La Plata|EST|E4002B
+Estudiantes de Río Cuarto|EDR|5BC0EB
+Gimnasia La Plata|GLP|0B2A8A
+Gimnasia de Mendoza|GME|1E4DA1
+Huracán|HUR|E4002B
+Independiente|IND|E4002B
+Independiente Rivadavia|IRI|0B2A8A
+Instituto|INS|E4002B
+Lanús|LAN|8A1538
+Newell's Old Boys|NOB|E4002B
+Platense|PLA|6B3E26
+Racing Club|RAC|5BC0EB
+River Plate|RIV|E4002B
+Rosario Central|ROS|F5C400
+San Lorenzo|SLO|0B2A8A
+Sarmiento|SAR|0A7A3B
+Talleres|TAL|0B2A8A
+Tigre|TIG|0B2A8A
+Unión de Santa Fe|UNI|E4002B
+Vélez Sarsfield|VEL|0B2A8A`);
+  addLeague('arg_otros','Otros clubes argentinos (ascenso y ex-Primera)',`
+Atlanta|ATL|1E4DA1
+Chacarita Juniors|CHA|E4002B
+Ferro Carril Oeste|FER|0A7A3B
+Quilmes|QUI|8DC8E8
+Nueva Chicago|NCH|0A7A3B
+Colón|COL|E4002B
+Patronato|PAT|E4002B
+Almirante Brown|ALM|F5D000
+Deportivo Morón|MOR|E4002B
+San Martín de Tucumán|SMT|E4002B
+Godoy Cruz|GOD|0B2A8A
+San Martín de San Juan|SMS|0A7A3B
+Temperley|TEM|8DC8E8
+Defensores de Belgrano|DEB|1E1E1E`);
+  addLeague('futve','Liga FUTVE 2026 (Venezuela)',`
+Academia Puerto Cabello|APC|1E4DA1
+Anzoátegui|ANZ|E4002B
+Carabobo|CAR|8A1538
+Caracas|CCS|E4002B
+Deportivo La Guaira|DLG|5BC0EB
+Deportivo Táchira|TAC|F5D000
+Estudiantes de Mérida|EDM|8A1538
+Metropolitanos|MET|F58220
+Portuguesa|POR|0A7A3B
+Rayo Zuliano|RZU|1E4DA1
+Trujillanos|TRU|F5D000
+Universidad Central|UCV|F5A800
+Yaracuyanos|YAR|E4002B
+Zamora|ZAM|1E1E1E`);
+  addLeague('ligue1','Ligue 1 (Francia)',`
+Paris Saint-Germain|PSG|004170
+Marseille|OM|2FAEE0
+Monaco|ASM|E4002B
+Lille|LIL|E4002B
+Lyon|OL|1B3B8F
+Nice|NIC|C8102E
+Lens|RCL|F5C400
+Rennes|REN|E4002B
+Strasbourg|RCS|0073CF
+Brest|BRE|E4002B
+Toulouse|TFC|6B3FA0
+Nantes|NAN|F5D000
+Angers|ANG|1E1E1E
+Auxerre|AJA|1D4F9B
+Le Havre|HAC|5BA0D0
+Lorient|LOR|F58220
+Metz|MET|8A1538
+Paris FC|PFC|0A3D91
+Le Mans|LEM|E4002B`);
+  addLeague('portugal','Liga Portugal',`
+Benfica|BEN|E4002B
+Porto|POR|0B3C8C
+Sporting CP|SCP|0A7A3B
+Braga|BRA|E4002B
+Vitória de Guimarães|VSC|1E1E1E
+Famalicão|FAM|0B3C8C
+Gil Vicente|GIL|E4002B
+Estoril|EST|F5D000
+Moreirense|MOR|0A7A3B
+Rio Ave|RAV|0A7A3B
+Santa Clara|SCL|E4002B
+Arouca|ARO|F5D000
+Casa Pia|CPI
+Nacional da Madeira|NAC`);
+  addLeague('paisesbajos','Eredivisie (Países Bajos)',`
+Ajax|AJA|E4002B
+PSV Eindhoven|PSV|E4002B
+Feyenoord|FEY|E4002B
+AZ Alkmaar|AZ|E4002B
+FC Twente|TWE|E4002B
+FC Utrecht|UTR|E4002B
+NEC Nijmegen|NEC|0A7A3B
+Go Ahead Eagles|GAE|F5D000
+SC Heerenveen|HEE|0B3C8C
+Sparta Rotterdam|SPA|E4002B
+Fortuna Sittard|FOR
+Groningen|GRO`);
+  addLeague('belgica','Pro League (Bélgica)',`
+Club Brugge|BRU|1B3F94
+Anderlecht|AND|5B2D8C
+Union Saint-Gilloise|USG|F5D000
+Genk|GNK|0B3C8C
+Gent|GNT|0B3C8C
+Standard de Lieja|STA|E4002B
+Antwerp|ANT|E4002B
+Cercle Brugge|CER|0A7A3B
+Mechelen|MEC|F5D000
+Charleroi|CHA|1E1E1E`);
+  addLeague('turquia','Süper Lig (Turquía)',`
+Galatasaray|GAL|F5A800
+Fenerbahçe|FEN|F5D000
+Beşiktaş|BES|1E1E1E
+Trabzonspor|TRA|7A1535
+Başakşehir|IBF|F58220
+Samsunspor|SAM|E4002B
+Konyaspor|KON|0A7A3B
+Göztepe|GOZ|F5D000`);
+  addLeague('escocia','Scottish Premiership',`
+Celtic|CEL|0A7A3B
+Rangers|RAN|0B3C8C
+Hearts|HEA|8A1538
+Hibernian|HIB|0A7A3B
+Aberdeen|ABE|E4002B
+Dundee United|DUN|F58220
+Motherwell|MOT|F5C400
+Kilmarnock|KIL|0B3C8C
+St Mirren|STM|1E1E1E`);
+  addLeague('europa_otros','Otros países de Europa (clubes principales)',`
+Olympiacos (GRE)|OLY|E4002B
+Panathinaikos (GRE)|PAO|0A7A3B
+AEK Atenas (GRE)|AEK|F5D000
+PAOK (GRE)|PAOK|1E1E1E
+Aris (GRE)|ARI|F5D000
+Red Bull Salzburgo (AUT)|RBS|E4002B
+Sturm Graz (AUT)|STU|1E1E1E
+LASK (AUT)|LAS|1E1E1E
+Rapid Viena (AUT)|RAP|0A7A3B
+Austria Viena (AUT)|AWI|5B2D8C
+Young Boys (SUI)|YB|F5D000
+Basilea (SUI)|BAS|E4002B
+Zúrich (SUI)|ZUR|0B3C8C
+Servette (SUI)|SER|8A1538
+Lugano (SUI)|LUG|1E1E1E
+Slavia Praga (CZE)|SLA|E4002B
+Sparta Praga (CZE)|SPA|7A1535
+Viktoria Plzeň (CZE)|PLZ|0B3C8C
+Baník Ostrava (CZE)|OST|0B3C8C
+Copenhague (DEN)|FCK|E6E6E6
+Midtjylland (DEN)|FCM|1E1E1E
+Brøndby (DEN)|BRO|F5D000
+Bodø/Glimt (NOR)|BOD|F5D000
+Brann (NOR)|BRA|E4002B
+Molde (NOR)|MOL|0B3C8C
+Rosenborg (NOR)|ROS|E6E6E6
+Malmö FF (SWE)|MFF|5BC0EB
+AIK (SWE)|AIK|F5D000
+Djurgården (SWE)|DIF|0B3C8C
+Hammarby (SWE)|HAM|0A7A3B
+Dinamo Zagreb (CRO)|DZG|0B3C8C
+Hajduk Split (CRO)|HAJ|0B3C8C
+Rijeka (CRO)|RIJ|E6E6E6
+Estrella Roja (SRB)|CZV|E4002B
+Partizan (SRB)|PAR|1E1E1E
+Shakhtar Donetsk (UKR)|SHA|F58220
+Dinamo Kiev (UKR)|DYN|0B3C8C
+Legia Varsovia (POL)|LEG|0A7A3B
+Lech Poznań (POL)|LEC|0B3C8C
+Raków Częstochowa (POL)|RAK|E4002B
+Jagiellonia (POL)|JAG|F5D000
+Maccabi Tel Aviv (ISR)|MTA|F5D000
+Hapoel Be'er Sheva (ISR)|HBS|E4002B
+Maccabi Haifa (ISR)|MHA|0A7A3B
+Omonia (CYP)|OMO|0A7A3B
+APOEL (CYP)|APO|F5D000
+Pafos (CYP)|PAF|0B3C8C
+Ferencváros (HUN)|FTC|0A7A3B
+FCSB (ROU)|FCS|E4002B
+CFR Cluj (ROU)|CFR|8A1538
+Universitatea Craiova (ROU)|UCR|0B3C8C
+Ludogorets (BUL)|LUD|0A7A3B
+Levski Sofía (BUL)|LEV|0B3C8C
+Slovan Bratislava (SVK)|SLO|5BC0EB
+Olimpija Liubliana (SVN)|OLJ|0A7A3B
+Maribor (SVN)|MAR|5B2D8C
+Qarabağ (AZE)|QAR|1E1E1E
+Astana (KAZ)|AST|5BC0EB
+Kairat Almatý (KAZ)|KAI|F5D000
+Shamrock Rovers (IRL)|SHA|0A7A3B
+Shelbourne (IRL)|SHE|E4002B
+The New Saints (WAL)|TNS|0A7A3B
+Linfield (NIR)|LIN|0B3C8C
+HJK Helsinki (FIN)|HJK|0B3C8C
+Víkingur Reikiavik (ISL)|VIK|E4002B
+Breiðablik (ISL)|BRE|0A7A3B
+Žalgiris (LTU)|ZAL|0A7A3B
+RFS (LAT)|RFS|E4002B
+Flora Tallin (EST)|FLO|0A7A3B
+Sheriff Tiraspol (MDA)|SHE|F5D000
+Egnatia (ALB)|EGN|F5D000
+Zrinjski Mostar (BIH)|ZRI|8A1538
+Drita (KOS)|DRI|E4002B
+Dinamo Batumi (GEO)|DBA|0B3C8C
+Noah (ARM)|NOA|1E1E1E
+BATE Borisov (BLR)|BAT|0B3C8C
+Lincoln Red Imps (GIB)|LRI|E4002B`);
+  addLeague('brasil','Brasileirão Série A (Brasil)',`
+Flamengo|FLA|E4002B
+Palmeiras|PAL|0A7A3B
+Botafogo|BOT|1E1E1E
+Fluminense|FLU|8A1538
+São Paulo|SAO|E4002B
+Corinthians|COR|1E1E1E
+Santos|SAN|E6E6E6
+Grêmio|GRE|5BC0EB
+Internacional|INT|E4002B
+Atlético Mineiro|CAM|1E1E1E
+Cruzeiro|CRU|0B3C8C
+Vasco da Gama|VAS|1E1E1E
+Bahia|BAH|0B3C8C
+Fortaleza|FOR|0B3C8C
+Bragantino|RBB|E4002B
+Vitória|VIT|E4002B
+Sport Recife|SPT|E4002B
+Ceará|CEA|1E1E1E
+Juventude|JUV|0A7A3B
+Mirassol|MIR|F5D000
+Coritiba|CFC|0A7A3B
+Athletico Paranaense|CAP|E4002B
+Remo|REM|0B3C8C
+Chapecoense|CHA|0A7A3B`);
+  addLeague('uruguay','Primera División (Uruguay)',`
+Peñarol|PEN|F5D000
+Nacional|NAC|0B3C8C
+Defensor Sporting|DEF|5B2D8C
+Danubio|DAN|E6E6E6
+Liverpool (URU)|LIV|1E1E1E
+River Plate (URU)|RIV|E4002B
+Montevideo Wanderers|WAN|1E1E1E
+Cerro Largo|CLA|0B3C8C
+Racing de Montevideo|RAC|0A7A3B
+Boston River|BOS|0A7A3B
+Albion|ALB|0B3C8C
+Juventud|JUV|E4002B
+Cerro|CER|5BC0EB
+Plaza Colonia|PLA|F5D000`);
+  addLeague('chile','Primera División (Chile)',`
+Colo-Colo|CCO|E6E6E6
+Universidad de Chile|UCH|0B3C8C
+Universidad Católica|UCA|0B3C8C
+Cobreloa|COB|F58220
+Palestino|PAL|0A7A3B
+Huachipato|HUA|0B3C8C
+Coquimbo Unido|COQ|F5D000
+O'Higgins|OHI|5BC0EB
+Audax Italiano|AUD|0A7A3B
+Unión La Calera|ULC|E4002B
+Everton de Viña del Mar|EVE|F5D000
+Ñublense|NUB|E4002B
+Cobresal|CBS|F58220
+Deportes Iquique|IQU|5BC0EB
+Unión Española|UES|E4002B
+Deportes La Serena|SER|8A1538`);
+  addLeague('colombia','Liga BetPlay (Colombia)',`
+Atlético Nacional|NAL|0A7A3B
+Millonarios|MIL|0B3C8C
+América de Cali|AME|E4002B
+Deportivo Cali|CAL|0A7A3B
+Junior de Barranquilla|JUN|E4002B
+Independiente Santa Fe|SFE|E4002B
+Once Caldas|ONC|E6E6E6
+Deportes Tolima|TOL|8A1538
+Independiente Medellín|DIM|E4002B
+Atlético Bucaramanga|BUC|F5D000
+Águilas Doradas|AGU|F5D000
+Alianza FC|ALI|F5D000
+Fortaleza CEIF|FOR|0B3C8C
+Deportivo Pereira|PER|F5D000
+Jaguares de Córdoba|JAG|0B3C8C
+La Equidad|EQU|0A7A3B
+Llaneros|LLA|F5D000
+Boyacá Chicó|BOY|5B2D8C
+Cúcuta Deportivo|CUC|E4002B
+Envigado|ENV|F58220`);
+  addLeague('paraguay','Primera División (Paraguay)',`
+Olimpia|OLI|E6E6E6
+Cerro Porteño|CER|0B3C8C
+Libertad|LIB|1E1E1E
+Guaraní|GUA|F5D000
+Nacional (PAR)|NAC|0B3C8C
+Sol de América|SOL|0B3C8C
+12 de Octubre|DOC|0B3C8C
+Sportivo Luqueño|LUQ|F5D000
+Sportivo Trinidense|TRI|F5D000
+Tacuary|TAC|1E1E1E
+Recoleta|REC
+General Caballero JLM|GCA`);
+  addLeague('peru','Liga 1 (Perú)',`
+Universitario|UNI|E8DCB8
+Alianza Lima|ALI|0B3C8C
+Sporting Cristal|CRI|5BC0EB
+Cusco FC|CUS|E4002B
+Melgar|MEL|E4002B
+Cienciano|CIE|E4002B
+ADT|ADT|E4002B
+Universidad César Vallejo|UCV|F5D000
+Alianza Atlético|AAT|0B3C8C
+Binacional|BIN|E4002B
+Los Chankas|CHA|E4002B
+Sport Boys|SBO`);
+  addLeague('ecuador','LigaPro (Ecuador)',`
+LDU Quito|LDU|E6E6E6
+Barcelona SC|BSC|F5D000
+Emelec|EME|0B3C8C
+Independiente del Valle|IDV|1E1E1E
+Aucas|AUC|F5D000
+El Nacional|NAC|E4002B
+Deportivo Cuenca|CUE|E4002B
+Macará|MAC|0B3C8C
+Orense|ORE|F5D000
+Delfín|DEL|F5D000
+Técnico Universitario|TEC|E4002B
+Libertad FC|LIB|0B3C8C
+Mushuc Runa|MUS|5BC0EB
+Cumbayá|CUM|F5D000`);
+  addLeague('bolivia','Primera División (Bolivia)',`
+Bolívar|BOL|5BC0EB
+The Strongest|STR|F5D000
+Always Ready|ALW|E4002B
+Blooming|BLO|5BC0EB
+Oriente Petrolero|ORI|0A7A3B
+Jorge Wilstermann|WIL|E4002B
+Aurora|AUR|5BC0EB
+Nacional Potosí|NPO|E4002B
+San Antonio Bulo Bulo|SAB|E4002B
+Independiente Petrolero|IPE|1E1E1E
+Universitario de Vinto|UVI|1E1E1E
+Real Tomayapo|TOM|E4002B`);
+
+  const EUROPE_LEAGUES = ['laliga','premier','bundesliga','seriea','ligue1','portugal','paisesbajos','belgica','turquia','escocia','europa_otros'];
+  const CONMEBOL_LEAGUES = ['lpf','brasil','uruguay','chile','colombia','paraguay','peru','ecuador','bolivia','futve'];
+  const COMP_LEAGUES = {
+    laliga:['laliga'], premier:['premier'], bundesliga:['bundesliga'], seriea:['seriea'], leagueone:['leagueone'],
+    ligaargentina:['lpf'], copaargentina:['lpf','arg_otros'], supercopaargentina:['lpf'],
+    futve:['futve'], copavenezuela:['futve'],
+    ucl:EUROPE_LEAGUES, uel:EUROPE_LEAGUES, uecl:EUROPE_LEAGUES,
+    libertadores:CONMEBOL_LEAGUES, sudamericana:CONMEBOL_LEAGUES
+  };
+  function compLeagues(preset){ return COMP_LEAGUES[preset] || null; }
+  const SKIN_LAYOUT = {
+    laliga:'stacked',
+    futve:'tag', copavenezuela:'tag', ligaargentina:'tag', copaargentina:'tag', supercopaargentina:'tag', leagueone:'tag',
+    mundial2026:'uefa', premier:'uefa', bundesliga:'uefa', ucl:'uefa', uel:'uefa', uecl:'uefa',
+    sudamericana:'uefa', libertadores:'uefa', seriea:'uefa', selecciones:'uefa'
+  };
+  // Ajustes de colores para que los diseños se parezcan a la transmisión real
+  SKINS.find(k=>k.id==='laliga').theme = mkTheme('#111111','#EFEFEF','#FF4B44','#111111',{scoreText:'#111111',clock:'#111111'});
+  SKINS.find(k=>k.id==='ligaargentina').theme = mkTheme('#1C1C1C','#EDEDED','#F6B40E','#1C1C1C',{scoreText:'#111111',clock:'#111111'});
+
+  // ---------- Biblioteca de escudos (se guarda en este navegador) ----------
+  function crestLib(){ try{ return JSON.parse(localStorage.getItem('marcador_crests')||'{}'); }catch(e){ return {}; } }
+  function crestLibSave(lib){ try{ localStorage.setItem('marcador_crests', JSON.stringify(lib)); return true; }catch(e){ return false; } }
+  function resizeImageFile(file, maxPx, cb){
+    const fr = new FileReader();
+    fr.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const iw = img.width||maxPx, ih = img.height||maxPx;
+        const sc = Math.min(1, maxPx/Math.max(iw,ih));
+        const w = Math.max(1,Math.round(iw*sc)), h = Math.max(1,Math.round(ih*sc));
+        const c = document.createElement('canvas'); c.width=w; c.height=h;
+        c.getContext('2d').drawImage(img,0,0,w,h);
+        let out = null;
+        try{ out = c.toDataURL('image/webp',0.9); }catch(e){}
+        if(!out || out.indexOf('image/webp')<0){ try{ out = c.toDataURL('image/png'); }catch(e){ out = null; } }
+        cb(out);
+      };
+      img.onerror = ()=>cb(null);
+      img.src = fr.result;
+    };
+    fr.onerror = ()=>cb(null);
+    fr.readAsDataURL(file);
+  }
+  function contrastText(hex){
+    const m = /^#?([0-9a-f]{6})$/i.exec((hex||'').trim());
+    if(!m) return '#FFFFFF';
+    const n = parseInt(m[1],16), r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+    return (0.299*r+0.587*g+0.114*b) > 160 ? '#111111' : '#FFFFFF';
+  }
+  function teamPickHtml(key, ids){
+    return '<div class="field"><label>Equipo de la competición</label>'+
+      '<input type="text" data-teamfilter="'+key+'" placeholder="Buscar equipo…" style="margin-bottom:6px;">'+
+      '<select data-teampick="'+key+'"><option value="">Elegir equipo…</option>'+
+      ids.map(id=>{ const lg = LEAGUES[id]; return lg ? '<optgroup label="'+esc(lg.name)+'">'+lg.teams.map((t,i)=>'<option value="'+id+'|'+i+'">'+esc(t.n)+'</option>').join('')+'</optgroup>' : ''; }).join('')+
+      '</select></div>';
   }
 
   // ---------- Banderas (imágenes de flagcdn.com; no dependen del sistema operativo) ----------
@@ -319,6 +883,7 @@ input,select{font-family:var(--font-ui);}
     return {
       tournamentPreset:'custom',
       barShape:'classic',
+      layout:'classic',
       tournamentName:'Liga Local',
       tournamentLogo:'',
       teamA:{name:'Equipo Local', short:'LOC', logo:'', color:'#F5B942', score:0},
@@ -449,16 +1014,18 @@ input,select{font-family:var(--font-ui);}
     const div = document.createElement('div');
     div.className = 'ov-badge';
     div.style.background = color;
+    div.style.color = contrastText(color);
     div.textContent = text;
     img.replaceWith(div);
   };
 
   function teamLogoHtml(team){
+    const badgeText = (team.short ? team.short.slice(0,3) : initials(team.name)).toUpperCase();
+    const badgeColor = team.color || '#444444';
     if(team.logo){
-      const fallbackText = initials(team.short||team.name);
-      return '<img class="ov-logo" src="'+esc(team.logo)+'" alt="" onerror="window.__handleLogoError(this,\''+esc(team.color)+'\',\''+esc(fallbackText)+'\')">';
+      return '<img class="ov-logo" src="'+esc(team.logo)+'" alt="" onerror="window.__handleLogoError(this,\''+esc(badgeColor)+'\',\''+esc(badgeText)+'\')">';
     }
-    return '<div class="ov-badge" style="background:'+esc(team.color)+'">'+esc(initials(team.short||team.name))+'</div>';
+    return '<div class="ov-badge" style="background:'+esc(badgeColor)+';color:'+contrastText(badgeColor)+';">'+esc(badgeText)+'</div>';
   }
 
   const EVENT_TYPES = [
@@ -533,6 +1100,54 @@ input,select{font-family:var(--font-ui);}
     '</div>';
   }
 
+  function periodShort(s){
+    const m = {'1T':'1T','2T':'2T','descanso':'DESC','et1':'PR1','et2':'PR2','pen':'PEN','fin':'FIN','programado':'PRE',
+               'c1':'C1','c2':'C2','c3':'C3','c4':'C4','s1':'S1','s2':'S2','s3':'S3','s4':'S4','s5':'S5','curso':'VIVO'};
+    return m[s.period] || String(s.period||'').slice(0,4).toUpperCase();
+  }
+  function tourneyMark(s){
+    return s.tournamentLogo ? '<img class="lg-tlogo" src="'+esc(s.tournamentLogo)+'" alt="" onerror="this.style.display=\'none\'">'
+                            : '<span class="lg-tname">'+esc(s.tournamentName||'')+'</span>';
+  }
+  function renderAltLayout(s, elapsed, showClockNow){
+    const th = s.theme, A = s.teamA, B = s.teamB;
+    const clock = showClockNow ? fmtClockForFormat(elapsed, s.clockFormat)+(s.stoppage>0 ? ' +'+s.stoppage+"'" : '') : '';
+    const ps = periodShort(s);
+    const nameA = esc(A.short || A.name), nameB = esc(B.short || B.name);
+    if(s.layout === 'stacked'){
+      return '<div class="lg-stacked">'+
+        '<div class="st-left">'+
+          '<div class="st-logo" style="background:'+esc(th.accent)+';color:'+contrastText(th.accent)+';">'+tourneyMark(s)+'</div>'+
+          '<div class="st-clock" style="background:'+esc(th.scoreBg)+';color:'+esc(th.clockColor)+';">'+esc(clock || ps)+'</div>'+
+        '</div>'+
+        '<div class="st-mid" style="background:'+esc(th.centerBg)+';">'+teamLogoHtml(A)+teamLogoHtml(B)+'</div>'+
+        '<div class="st-right" style="background:'+esc(th.scoreBg)+';color:'+esc(th.scoreTextColor)+';">'+
+          '<div class="st-strip"><i style="background:'+esc(A.color)+'"></i><i style="background:'+esc(B.color)+'"></i></div>'+
+          '<div class="st-sc">'+A.score+'</div><div class="st-sep" style="background:'+esc(th.scoreTextColor)+';"></div><div class="st-sc">'+B.score+'</div>'+
+        '</div></div>';
+    }
+    if(s.layout === 'tag'){
+      return '<div class="lg-tag">'+
+        '<div class="tg-league" style="color:'+esc(th.nameTextColor)+';">'+tourneyMark(s)+'</div>'+
+        '<div class="tg-bar" style="background:'+esc(th.barBg)+';">'+
+          '<div class="tg-time" style="background:'+esc(th.scoreBg)+';color:'+esc(th.clockColor)+';">'+esc(clock ? ps+' '+clock : ps)+'</div>'+
+          '<div class="tg-team">'+teamLogoHtml(A)+'<b style="color:'+esc(th.nameTextColor)+';">'+nameA+'</b></div>'+
+          '<div class="tg-score" style="background:'+esc(th.scoreBg)+';color:'+esc(th.scoreTextColor)+';"><i style="background:'+esc(A.color)+'"></i><span>'+A.score+' - '+B.score+'</span><i style="background:'+esc(B.color)+'"></i></div>'+
+          '<div class="tg-team"><b style="color:'+esc(th.nameTextColor)+';">'+nameB+'</b>'+teamLogoHtml(B)+'</div>'+
+        '</div></div>';
+    }
+    // 'uefa'
+    return '<div class="lg-uefa">'+
+      '<div class="uf-logo" style="background:'+esc(th.accent)+';color:'+contrastText(th.accent)+';">'+tourneyMark(s)+'</div>'+
+      '<div class="uf-main" style="background:'+esc(th.barBg)+';">'+
+        '<div class="uf-team">'+teamLogoHtml(A)+'<b style="color:'+esc(th.nameTextColor)+';">'+nameA+'</b></div>'+
+        '<div class="uf-score" style="background:'+esc(th.scoreBg)+';color:'+esc(th.scoreTextColor)+';">'+A.score+'</div>'+
+        '<div class="uf-mid" style="background:'+esc(th.centerBg)+';"><div class="uf-clock" style="color:'+esc(th.clockColor)+';">'+esc(clock || ps)+'</div>'+(clock ? '<div class="uf-per" style="color:'+esc(th.centerTextColor)+';">'+esc(ps)+'</div>' : '')+'</div>'+
+        '<div class="uf-score" style="background:'+esc(th.scoreBg)+';color:'+esc(th.scoreTextColor)+';">'+B.score+'</div>'+
+        '<div class="uf-team right"><b style="color:'+esc(th.nameTextColor)+';">'+nameB+'</b>'+teamLogoHtml(B)+'</div>'+
+      '</div></div>';
+  }
+
   function renderOverlayHTML(s){
     const elapsed = getElapsedSeconds(s);
     const labels = periodLabelsFor(s.sport);
@@ -541,6 +1156,9 @@ input,select{font-family:var(--font-ui);}
     const showClockNow = s.showClock && s.period !== 'programado' && s.period !== 'fin';
 
     let html = '';
+    if(s.layout && s.layout !== 'classic'){
+      html += renderAltLayout(s, elapsed, showClockNow);
+    } else {
     if(s.tournamentName){
       html += '<div class="ov-tourney" style="background:'+esc(s.theme.barBg)+';border-color:'+esc(s.theme.accent)+';">';
       if(s.tournamentLogo) html += '<img src="'+esc(s.tournamentLogo)+'" alt="">';
@@ -569,6 +1187,7 @@ input,select{font-family:var(--font-ui);}
     html += '<div class="ov-score" style="background:'+esc(s.theme.scoreBg)+';color:'+esc(s.theme.scoreTextColor)+';">'+s.teamB.score+'</div>';
     html += '<div class="ov-team right"><div style="width:4px;align-self:stretch;background:'+esc(s.teamB.color)+';border-radius:3px;margin-left:2px;"></div>'+teamLogoHtml(s.teamB)+'<div class="ov-tname" style="color:'+esc(s.theme.nameTextColor)+';">'+esc(s.teamB.short || s.teamB.name)+'</div></div>';
     html += '</div>';
+    }
 
     if(s.penalties.active){
       const allKicksOv = (s.penalties && s.penalties.kicks) ? s.penalties.kicks : [];
@@ -718,8 +1337,17 @@ input,select{font-family:var(--font-ui);}
             <div class="card-head"><h2>Equipos</h2></div>
             <div class="card-body">
               <div class="teams-grid">
-                ${teamFormHtml('A', s.teamA, s.tournamentPreset==='selecciones')}
-                ${teamFormHtml('B', s.teamB, s.tournamentPreset==='selecciones')}
+                ${teamFormHtml('A', s.teamA, s.tournamentPreset==='selecciones', compLeagues(s.tournamentPreset))}
+                ${teamFormHtml('B', s.teamB, s.tournamentPreset==='selecciones', compLeagues(s.tournamentPreset))}
+              </div>
+              <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line);">
+                <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-bottom:8px;">Biblioteca de escudos · ${Object.keys(crestLib()).length} guardados en este navegador</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="clock-btn" style="padding:8px 12px;font-size:12px;" id="crestBulkBtn">Cargar escudos en lote</button>
+                  <input type="file" accept="image/*" multiple id="crestBulkInput" class="hidden">
+                  <button type="button" class="clock-btn" style="padding:8px 12px;font-size:12px;" id="crestClearBtn">Vaciar biblioteca</button>
+                </div>
+                <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5;">Sube las imágenes de varios equipos de una vez. Ponles de nombre el del equipo (<b>Real Madrid.png</b>) o su sigla (<b>RMA.png</b>). Se guardan aquí y se aplican solos cuando elijas ese equipo. Al subir un escudo suelto a un equipo, también se guarda.</div>
               </div>
             </div>
           </div>
@@ -895,7 +1523,16 @@ input,select{font-family:var(--font-ui);}
                 </div>
               </div>
               <div class="field">
-                <label>Forma del marcador</label>
+                <label>Diseño del marcador</label>
+                <select id="layoutSelect">
+                  <option value="classic" ${(s.layout||'classic')==='classic'?'selected':''}>Clásico (el de siempre)</option>
+                  <option value="stacked" ${s.layout==='stacked'?'selected':''}>Vertical tipo LaLiga</option>
+                  <option value="tag" ${s.layout==='tag'?'selected':''}>Compacto tipo Liga Profesional</option>
+                  <option value="uefa" ${s.layout==='uefa'?'selected':''}>Barra tipo UEFA / Conmebol / Mundial</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Forma del marcador (solo en el diseño Clásico)</label>
                 <select id="barShapeSelect">
                   <option value="classic" ${(s.barShape||'classic')==='classic'?'selected':''}>Clásica (esquinas redondeadas)</option>
                   <option value="pill" ${s.barShape==='pill'?'selected':''}>Píldora (muy redondeada)</option>
@@ -947,11 +1584,12 @@ input,select{font-family:var(--font-ui);}
     attachHandlers();
   }
 
-  function teamFormHtml(key, team, showCountry){
+  function teamFormHtml(key, team, showCountry, leagueIds){
     return `
       <div class="team-block">
         <div class="tt"><span class="team-dot" id="teamDot-${key}" style="background:${esc(team.color)}"></span>Equipo ${key}</div>
         ${showCountry ? countryFieldHtml(key, team) : ''}
+        ${leagueIds ? teamPickHtml(key, leagueIds) : ''}
         <div class="field">
           <label>Nombre completo</label>
           <input type="text" data-team="${key}" data-f="name" value="${esc(team.name)}">
@@ -1284,10 +1922,10 @@ input,select{font-family:var(--font-ui);}
         tlFile.onchange = (e)=>{
           const file = e.target.files[0];
           if(!file) return;
-          if(file.size > 1.5*1024*1024){ alert('La imagen pesa mucho. Usa una de menos de 1.5MB.'); return; }
-          const reader = new FileReader();
-          reader.onload = ()=>{ state.tournamentLogo = reader.result; render(); saveStateNow(); };
-          reader.readAsDataURL(file);
+          resizeImageFile(file, 256, (data)=>{
+            if(!data){ alert('No pude leer esa imagen. Prueba con un PNG o JPG.'); return; }
+            state.tournamentLogo = data; render(); saveStateNow();
+          });
         };
       }
       document.querySelectorAll('[data-country]').forEach(sel=>{
@@ -1305,6 +1943,79 @@ input,select{font-family:var(--font-ui);}
           render(); saveStateNow();
         };
       });
+      document.querySelectorAll('[data-teamfilter]').forEach(inp=>{
+        inp.oninput = ()=>{
+          const key = inp.getAttribute('data-teamfilter');
+          const sel = document.querySelector('[data-teampick="'+key+'"]');
+          if(!sel) return;
+          const q = normName(inp.value);
+          Array.from(sel.options).forEach(o=>{ if(o.value){ o.hidden = !!q && normName(o.textContent).indexOf(q) < 0; } });
+        };
+      });
+      document.querySelectorAll('[data-teampick]').forEach(sel=>{
+        sel.onchange = (e)=>{
+          const key = sel.getAttribute('data-teampick');
+          const parts = (e.target.value||'').split('|');
+          const lg = LEAGUES[parts[0]];
+          if(!lg) return;
+          const t = lg.teams[parseInt(parts[1],10)];
+          if(!t) return;
+          const teamObj = key==='A' ? state.teamA : state.teamB;
+          teamObj.name = t.n.replace(/\s*\([A-Z]{3}\)$/,'');
+          teamObj.short = t.s;
+          teamObj.color = t.c;
+          teamObj.logo = crestLib()[normName(teamObj.name)] || '';
+          render(); saveStateNow();
+        };
+      });
+      const layoutSel = document.getElementById('layoutSelect');
+      if(layoutSel){ layoutSel.onchange = (e)=>{ state.layout = e.target.value; render(); saveStateNow(); }; }
+      const crestBulkBtn = document.getElementById('crestBulkBtn');
+      const crestBulkInput = document.getElementById('crestBulkInput');
+      if(crestBulkBtn && crestBulkInput){
+        crestBulkBtn.onclick = ()=>{ crestBulkInput.click(); };
+        crestBulkInput.onchange = (e)=>{
+          const files = Array.from(e.target.files||[]);
+          if(!files.length) return;
+          const byName = {}, shortCount = {}, shortOwner = {};
+          Object.keys(LEAGUES).forEach(id=>LEAGUES[id].teams.forEach(t=>{
+            const nm = t.n.replace(/\s*\([A-Z]{3}\)$/,'');
+            byName[normName(nm)] = nm;
+            const sk = normName(t.s);
+            shortCount[sk] = (shortCount[sk]||0)+1; shortOwner[sk] = nm;
+          }));
+          const lib = crestLib();
+          let matched = 0, extra = 0, failed = 0, idx = 0;
+          const next = ()=>{
+            if(idx >= files.length){
+              const ok = crestLibSave(lib);
+              [state.teamA, state.teamB].forEach(tm=>{ if(!tm.logo && lib[normName(tm.name)]) tm.logo = lib[normName(tm.name)]; });
+              alert((ok ? '' : 'Ojo: el almacenamiento del navegador se llenó y no se guardó todo.\n')+
+                matched+' escudos asociados a equipos de las listas, '+extra+' guardados con el nombre del archivo, '+failed+' no se pudieron leer.');
+              render(); saveStateNow();
+              return;
+            }
+            const f = files[idx++];
+            const base = normName(f.name.replace(/\.[^.]+$/,''));
+            resizeImageFile(f, 128, (data)=>{
+              if(!data){ failed++; }
+              else if(byName[base]){ lib[base] = data; matched++; }
+              else if(shortCount[base]===1){ lib[normName(shortOwner[base])] = data; matched++; }
+              else { lib[base] = data; extra++; }
+              next();
+            });
+          };
+          next();
+        };
+      }
+      const crestClearBtn = document.getElementById('crestClearBtn');
+      if(crestClearBtn){
+        crestClearBtn.onclick = ()=>{
+          if(confirm('¿Borrar todos los escudos guardados en este navegador? (Los que ya están en el marcador no se quitan)')){
+            crestLibSave({}); render();
+          }
+        };
+      }
       const shapeSel = document.getElementById('barShapeSelect');
       if(shapeSel){
         shapeSel.onchange = (e)=>{ state.barShape = e.target.value; render(); saveStateNow(); };
@@ -1341,17 +2052,15 @@ input,select{font-family:var(--font-ui);}
         const key = inp.getAttribute('data-upload-input');
         const file = e.target.files[0];
         if(!file) return;
-        if(file.size > 1.5*1024*1024){
-          alert('La imagen pesa mucho. Usa un escudo más liviano (menos de 1.5MB), idealmente un PNG con fondo transparente.');
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = ()=>{
+        resizeImageFile(file, 160, (data)=>{
+          if(!data){ alert('No pude leer esa imagen. Prueba con un PNG o JPG.'); return; }
           const teamObj = key==='A' ? state.teamA : state.teamB;
-          teamObj.logo = reader.result;
+          teamObj.logo = data;
+          const lib = crestLib();
+          lib[normName(teamObj.name)] = data;
+          if(!crestLibSave(lib)){ alert('El escudo se aplicó, pero no pude guardarlo en la biblioteca del navegador (almacenamiento lleno).'); }
           render(); saveStateNow();
-        };
-        reader.readAsDataURL(file);
+        });
       };
     });
 
